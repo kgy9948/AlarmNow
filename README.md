@@ -1,0 +1,45 @@
+# AlarmNow
+
+PC 에서 알람이 울리면 **폰 · 워치 · 연결된 기기도 같이** 울립니다. 알람마다 하나만 · 고른 것 · 전부 중에서 고르고, 어디서든 끄면 전부 멈춥니다.
+
+🌐 https://kgy9948.github.io/AlarmNow/ · ⬇ [릴리스](https://github.com/kgy9948/AlarmNow/releases/latest)
+
+## 기능
+- PC 알람: 시각 · 요일 반복(매일 · 평일 · 주말 · 직접) · 이름. 창을 닫아도 알림 영역에서 지키고, 로그인하면 자동으로 시작
+- 폰 앱(Android 8+): 잠금 화면 위 전체 화면 알람, 알람 음량으로 울림(무음 모드에서도), 진동, 끄기 · 다시 알림
+- 워치: 폰과 이어진 Wear OS · Galaxy Watch 로 알람 알림이 넘어가 진동하고, 워치에서 끌 수 있음
+- 울릴 곳: 이 PC 만 · 한 기기만 · 고른 기기들 · 전부 (알람마다 또는 기본값)
+- 어디서든 끄거나 다시 알림을 누르면 나머지 기기도 바로 멈춤
+- QR 로 연결: 기기마다 다른 비밀 키, 메시지는 AES-256 + HMAC-SHA256 으로 암호화되어 중계 서버(기본 ntfy.sh)는 내용을 볼 수 없음 · 계정 없음
+- CLI · 심플 다크/라이트(자동) · 한국어/English · 자체 자동 업데이트
+- 설정 › 정보: 버그 리포트(개인정보를 가린 로그 ZIP + 요약 메일) · 이메일 · X · 후원
+
+## CLI
+```
+alarmnow add 07:00 출근 준비 --days 12345   # 1=월 … 7=일, 없으면 한 번
+alarmnow list
+alarmnow next
+alarmnow remove <id>
+alarmnow devices
+```
+
+## 앱 성격
+| 항목 | AlarmNow |
+|---|---|
+| 관리자 권한 | X |
+| 자동 실행 | O (선택 · 로그인하면 알림 영역에서) |
+| LauncherNow 실행 · 관리 · 업데이트 | O |
+| 자체 자동 업데이트 | O |
+| 추가 테마 · 클로드 테마 | X |
+| CLI | O |
+
+## 알아 둘 것
+- PC 가 꺼져 있거나 절전 중이면 PC 알람은 울리지 않습니다 (절전에서 깨어나면 10분 안에 지난 알람은 늦게라도 울림).
+- 폰 앱은 중계 서버와 연결 하나를 유지합니다 (배터리 최적화에서 빼 두면 안정적).
+
+## 빌드
+- PC: `dotnet build AlarmNow.csproj -c Release` (.NET Framework 4.8)
+- Android: `cd android && gradlew assembleRelease` (배포 키는 `android/signing/` — 저장소에 넣지 않음)
+
+## English
+AlarmNow rings alarms set on your PC on your phone, its paired watch and other devices at the same moment — one device, a few, or all. Dismiss or snooze anywhere and everything stops. Each device pairs by QR code with its own key; messages are encrypted (AES-256 + HMAC-SHA256) so the relay (ntfy) only sees ciphertext. MIT License.

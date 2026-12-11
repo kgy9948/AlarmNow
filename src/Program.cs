@@ -1,0 +1,112 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+using NowKit;
+
+namespace AlarmNow
+{
+    static class Program
+    {
+        public static bool StartHidden;
+        static Control _ui;
+        static Timer _clock;
+        static DateTime _alarmsStamp;
+
+        [STAThread]
+        static int Main(string[] args)
+        {
+            Kit.Meta = new AppMeta
+            {
+                Name = "AlarmNow", Repo = "kgy9948/AlarmNow", Brand = Color.FromArgb(0xF2, 0xA5, 0x05),
+                DescKo = "PC 알람을 폰 · 워치 · 연결된 기기에서도 같이 울림", DescEn = "PC alarms that also ring on your phone, watch and devices",
+                NeedsAdmin = false, ExtraThemes = false, Cli = true,
+            };
+            if (Updater.HandleApplyUpdate(args)) return 0;
+            if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
+            if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
+            if (!Kit.SingleInstance()) return 0;
+            StartHidden = args.Contains("--tray");
+            Alarms.Load(); Link.Load();
+            _alarmsStamp = Stamp();
+            Alarms.Changed += () => _alarmsStamp = Stamp();   // 창에서 바꾼 것은 다시 읽지 않음
+            // 시계 · 울림은 창과 따로 (테마를 바꿔 창을 다시 만들어도 멈추지 않게)
+            _ui = new Control(); _ui.CreateControl(); var _ = _ui.Handle;
+            Ringer.Init(_ui);
+            Alarms.Due += a => _ui.BeginInvoke(new Action(() => Ringer.Ring(a)));
+            _clock = new Timer { Interval = 1000 };
+            _clock.Tick += (s, e) =>
+            {
+                // CLI(alarmnow add · remove)가 목록을 바꿨으면 다시 읽음
+                var st = Stamp(); if (st != _alarmsStamp) { _alarmsStamp = st; Alarms.Load(); MainForm.Current?.RefreshIf("alarms"); }
+                Alarms.Tick();
+                _alarmsStamp = Stamp();
+            };
+            _clock.Start();
+            Link.ListenAll();
+            Kit.RunGui(() => new MainForm());
+            return 0;
+        }
+
+        static DateTime Stamp() { try { var f = Path.Combine(Kit.DataDir, "alarms.json"); return File.Exists(f) ? File.GetLastWriteTimeUtc(f) : default; } catch { return default; } }
+
+        // ── CLI ──
+        static int CliMain(string[] argv)
+        {
+            Cli.Begin();
+            var a = Cli.Parse(argv);
+            string cmd = a.Count > 0 ? a[0].ToLowerInvariant() : "help"; if (a.Count > 0) a.RemoveAt(0);
+            Alarms.Load(); Link.Load();
+            try
+            {
+                switch (cmd)
+                {
+                    case "list":
+                        foreach (var x in Alarms.All) Cli.Out($"{x.Id}  {(x.Enabled ? "●" : "○")} {x.TimeText}  {x.DaysText,-8} {x.Label}  → {Ringer.TargetsText(x.Targets)}");
+                        if (Alarms.All.Count == 0) Cli.Out(I18n.T("알람이 없습니다"));
+                        return 0;
+                    case "next":
+                        var n = Alarms.Upcoming(DateTime.Now);
+                        Cli.Out(n == null ? I18n.T("예정된 알람이 없습니다") : $"{n.Value.at:yyyy-MM-dd HH:mm}  {n.Value.alarm.Label}");
+                        return 0;
+                    case "add":
+                        if (a.Count == 0) { Cli.Err(I18n.T("시각을 주세요: alarmnow add 07:30 [이름] [--days 12345]")); return 2; }
+                        var p = a[0].Split(':');
+                        if (p.Length != 2 || !int.TryParse(p[0], out int h) || !int.TryParse(p[1], out int m) || h < 0 || h > 23 || m < 0 || m > 59) { Cli.Err(I18n.T("시각 형식: HH:MM")); return 2; }
+                        int days = 0; int di = argv.ToList().IndexOf("--days");
+                        if (di >= 0 && di + 1 < argv.Length) foreach (char c in argv[di + 1]) if (c >= '1' && c <= '7') days |= 1 << (c - '1');
+                        var al = new Alarm { Hour = h, Minute = m, Days = days, Label = string.Join(" ", a.Skip(1).Where(x => !x.StartsWith("--") && x != (di >= 0 && di + 1 < argv.Length ? argv[di + 1] : null))) };
+                        Alarms.All.Add(al); Alarms.Save();
+                        Cli.Out(I18n.F("추가함: {0} {1} ({2})", al.TimeText, al.Label, al.DaysText) + "  id=" + al.Id);
+                        return 0;
+                    case "remove":
+                        if (a.Count == 0) { Cli.Err("alarmnow remove <id>"); return 2; }
+                        int r = Alarms.All.RemoveAll(x => x.Id == a[0]); Alarms.Save();
+                        Cli.Out(r > 0 ? I18n.T("지웠습니다") : I18n.T("그 id 의 알람이 없습니다"));
+                        return r > 0 ? 0 : 1;
+                    case "devices":
+                        foreach (var d in Link.Devices) Cli.Out($"{d.Id}  {(string.IsNullOrEmpty(d.Name) ? I18n.T("(연결 기다리는 중)") : d.Name)}  {(d.LastSeen == default ? "" : d.LastSeen.ToString("MM-dd HH:mm"))}");
+                        if (Link.Devices.Count == 0) Cli.Out(I18n.T("연결한 기기가 없습니다"));
+                        return 0;
+                    case "version": Cli.Out("AlarmNow " + Kit.Version); return 0;
+                    case "help": case "-h": case "--help": case "/?": Help(); return 0;
+                    default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
+                }
+            }
+            catch (Exception ex) { Cli.Err(ex.GetBaseException().Message); return 1; }
+        }
+
+        static void Help()
+        {
+            Cli.Out("AlarmNow " + Kit.Version + " — " + I18n.T("PC 알람을 폰 · 워치 · 연결된 기기에서도 같이 울림"));
+            Cli.Out("");
+            Cli.Out("  list                      " + I18n.T("알람 목록"));
+            Cli.Out("  next                      " + I18n.T("다음 알람"));
+            Cli.Out("  add HH:MM [" + I18n.T("이름") + "] [--days 12345]   " + I18n.T("알람 추가 (요일 1=월 … 7=일, 없으면 한 번)"));
+            Cli.Out("  remove <id>               " + I18n.T("알람 지우기"));
+            Cli.Out("  devices                   " + I18n.T("연결한 기기"));
+            Cli.Out("  version");
+        }
+    }
+}

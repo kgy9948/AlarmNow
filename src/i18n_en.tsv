@@ -1,0 +1,73 @@
+# AlarmNow 영어 표 (한국어 → English)
+알람	Alarms
+기기	Devices
+새 알람	New alarm
+알람 고치기	Edit alarm
+시각	Time
+반복	Repeat
+이름	Name
+울릴 곳	Ring on
+추가	Add
+저장	Save
+취소	Cancel
+직접 고르기	Pick days
+한 번	Once
+매일	Every day
+평일	Weekdays
+주말	Weekends
+아무 요일도 고르지 않으면 한 번만 울립니다.	With no day picked, the alarm rings once.
+여러 기기를 고르려면 '기기' 탭의 '기본 울릴 곳'에서 '고른 것'을 쓰세요.	To ring several devices, use 'Picked' under 'Default ring on' on the Devices tab.
+알람 목록	Alarms
+아직 알람이 없습니다. 위에서 추가하세요.	No alarms yet. Add one above.
+지금 울려 보기	Test ring
+고치기	Edit
+지우기	Delete
+예정된 알람이 없습니다.	No upcoming alarm.
+다음 알람: {0} {1} · {2} 뒤	Next alarm: {0} {1} · in {2}
+{0}일 {1}시간	{0} d {1} h
+{0}시간 {1}분	{0} h {1} min
+{0}분	{0} min
+기본	Default
+전부	All
+이 PC	This PC
+이 PC 만	This PC only
+고른 것	Picked
+전부 (이 PC + 모든 기기)	All (this PC + every device)
+이 기기만: 	Only this device: 
+기본 울릴 곳	Default ring on
+알람마다 따로 정하지 않았을 때	When an alarm has no own choice
+하나만 울리게 하려면 '고른 것'에서 하나만 체크하세요.	To ring only one, tick just one under 'Picked'.
+새 기기 연결	Add a device
+새 기기 연결 (QR)	Add a device (QR)
+앱 받기 (Android)	Get the app (Android)
+코드 복사	Copy code
+연결한 기기	Devices
+아직 연결한 기기가 없습니다.	No devices yet.
+시험 울림	Test ring
+연결 끊기	Unpair
+끊기	Unpair
+응답 기록 없음	No reply yet
+마지막 응답 {0}	Last reply {0}
+(연결 기다리는 중)	(waiting to pair)
+폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 폰과 이어진 워치(Wear OS · Galaxy Watch 등)에도 알람 알림이 진동으로 갑니다.	Install the AlarmNow app on a phone or tablet and scan the QR code. Watches paired with the phone (Wear OS, Galaxy Watch…) get the alarm too, with vibration.
+1. 폰에 AlarmNow 앱을 설치합니다 (아래 '앱 받기').	1. Install the AlarmNow app on the phone ('Get the app').
+2. 앱에서 [PC 연결] → QR 을 찍습니다.	2. In the app, tap [Connect PC] and scan the QR code.
+3. 연결되면 이 화면이 자동으로 바뀝니다.	3. This screen updates by itself once connected.
+QR 에는 이 기기만의 비밀 키가 들어 있습니다. 다른 사람에게 보여 주지 마세요.	The QR code holds this device's secret key. Don't show it to others.
+메시지는 기기마다 다른 키로 암호화되어 중계 서버(ntfy)를 거칩니다. 서버는 내용을 볼 수 없습니다.	Messages are encrypted with a key per device and pass through a relay (ntfy). The relay cannot read them.
+다시 알림	Snooze
+분 뒤	min later
+최대 울림	Ring for at most
+분 (안 끄면 저절로 멈춤)	min (stops by itself)
+PC 소리	PC sound
+들어 보기	Preview
+Windows 에 로그인하면 알림 영역에서 시작 (알람을 놓치지 않게)	Start in the notification area when I sign in to Windows (so no alarm is missed)
+PC 가 꺼져 있거나 절전 중이면 PC 알람은 울리지 않습니다 (절전에서 깨어나면 10분 안에 지난 알람은 늦게라도 울림).	PC alarms can't ring while the PC is off or asleep (on wake-up, alarms missed within 10 minutes still ring).
+끄기	Dismiss
+{0}분 뒤 다시	Again in {0} min
+열기	Open
+끝내기	Quit
+알림 영역에서 알람을 계속 지킵니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	AlarmNow keeps watching your alarms from the notification area. Right-click the icon to quit.
+{0} {1} 알람을 지울까요?	Delete the {0} {1} alarm?
+{0} 와 연결을 끊을까요?	Unpair {0}?
+PC 알람을 폰 · 워치 · 연결된 기기에서도 같이 울림	PC alarms that also ring on your phone, watch and devices
