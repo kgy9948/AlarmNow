@@ -136,7 +136,7 @@ private fun Screen(act: MainActivity) {
         NowCard("문의 · 후원") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NowButton("이메일") { open(ctx, "mailto:kgy9948@naver.com?subject=" + Uri.encode("[AlarmNow Android] 문의")) }
-                NowButton("X") { open(ctx, "https://x.com/Str_berry_misu") }
+                NowButton("X") { open(ctx, "https://x.com/daenamu_Labs") }
                 NowButton("후원") { open(ctx, "https://kgy9948.github.io/#support") }
             }
             Text("NAMU.LABS · MIT 라이선스 · 메시지는 기기마다 다른 키로 암호화되어 중계 서버(ntfy)를 거칩니다.", fontSize = 12.sp, color = p.sub)
