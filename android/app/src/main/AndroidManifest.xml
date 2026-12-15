@@ -45,6 +45,12 @@
                 android:value="Keeps one connection to the user's own push relay so that alarms set on the user's PC ring on this phone at the same moment." />
         </service>
 
+        <!-- 이 폰 시계 앱의 알람이 울릴 때를 알아채 PC · 다른 기기도 울리게 (사용자가 알림 접근을 허용해야 동작) -->
+        <service android:name=".AlarmWatch" android:exported="true" android:label="AlarmNow 알람 함께 울리기"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

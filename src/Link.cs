@@ -18,17 +18,23 @@ namespace AlarmNow
     {
         public string Id, Name = "", Key, Down, Up, Server;
         public DateTime Paired, LastSeen;
+        /// <summary>이 기기에서는 울리지 않음 (PC 알람 · 다른 기기 알람 모두)</summary>
+        public bool Mute;
+        /// <summary>이 기기(폰 시계 앱)의 알람이 울리면 PC · 다른 기기도 같이 울림</summary>
+        public bool Share = true;
         public Dictionary<string, object> ToJson() => new Dictionary<string, object>
         {
             ["id"] = Id, ["name"] = Name, ["key"] = Key, ["down"] = Down, ["up"] = Up, ["server"] = Server,
-            ["paired"] = Paired.ToString("o"), ["seen"] = LastSeen == default ? "" : LastSeen.ToString("o")
+            ["paired"] = Paired.ToString("o"), ["seen"] = LastSeen == default ? "" : LastSeen.ToString("o"),
+            ["mute"] = Mute, ["share"] = Share
         };
         public static Device FromJson(object o) => new Device
         {
             Id = MiniJson.Str(o, "id"), Name = MiniJson.Str(o, "name") ?? "", Key = MiniJson.Str(o, "key"), Down = MiniJson.Str(o, "down"),
             Up = MiniJson.Str(o, "up"), Server = MiniJson.Str(o, "server") ?? Link.DefaultServer,
             Paired = DateTime.TryParse(MiniJson.Str(o, "paired"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var p) ? p : DateTime.Now,
-            LastSeen = DateTime.TryParse(MiniJson.Str(o, "seen"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var s) ? s : default
+            LastSeen = DateTime.TryParse(MiniJson.Str(o, "seen"), null, System.Globalization.DateTimeStyles.RoundtripKind, out var s) ? s : default,
+            Mute = MiniJson.Get(o, "mute") is bool m && m, Share = !(MiniJson.Get(o, "share") is bool sh) || sh
         };
         public byte[] KeyBytes => Link.B64(Key);
     }
@@ -41,9 +47,16 @@ namespace AlarmNow
         public static event Action Changed;
         /// <summary>기기에서 온 응답: (기기, 알람 id, 동작 dismiss · snooze · ringing)</summary>
         public static event Action<Device, string, string> Reply;
+        /// <summary>기기(폰 시계 앱)에서 알람이 울리기 시작함: (기기, 알람 id, 이름, 시각)</summary>
+        public static event Action<Device, string, string, string> RemoteRing;
         static readonly HttpClient Http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
 
-        static Link() { Http.DefaultRequestHeaders.UserAgent.ParseAdd("AlarmNow/" + Kit.Version); }
+        static Link()
+        {
+            // .NET Framework 는 서버마다 연결 2개가 기본이라, 기기 2대가 듣기 연결을 붙잡으면 보내기가 막힘 (끝내 시간 초과)
+            System.Net.ServicePointManager.DefaultConnectionLimit = Math.Max(System.Net.ServicePointManager.DefaultConnectionLimit, 64);
+            Http.DefaultRequestHeaders.UserAgent.ParseAdd("AlarmNow/" + Kit.Version);
+        }
 
         public static void Load()
         {
@@ -200,6 +213,7 @@ namespace AlarmNow
                 return;
             }
             if (t == "bye") { Kit.Log("기기가 연결을 끊음: " + d.Name); StopListen(d); Devices.Remove(d); Save(); return; }
+            if (t == "ring") { RemoteRing?.Invoke(d, MiniJson.Str(o, "id"), MiniJson.Str(o, "label") ?? "", MiniJson.Str(o, "time") ?? DateTime.Now.ToString("HH:mm")); return; }
             Reply?.Invoke(d, MiniJson.Str(o, "id"), t);
         }
     }

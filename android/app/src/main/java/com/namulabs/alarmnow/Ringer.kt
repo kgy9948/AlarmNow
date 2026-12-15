@@ -60,7 +60,7 @@ object Ringer {
     private fun action(ctx: Context, what: String, req: Int): PendingIntent = PendingIntent.getBroadcast(ctx, req,
         Intent(ctx, ActionReceiver::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    fun start(ctx: Context, id: String, label: String, time: String, maxSeconds: Int, snooze: Int) {
+    fun start(ctx: Context, id: String, label: String, time: String, maxSeconds: Int, snooze: Int, from: String = Store.pcName) {
         main.post {
             stopSound(ctx)
             val r = Ring(id, label.ifBlank { "알람" }, time, snooze.coerceIn(1, 60))
@@ -81,7 +81,7 @@ object Ringer {
             val full = PendingIntent.getActivity(ctx, 1, Intent(ctx, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val n = NotificationCompat.Builder(ctx, CH_ALARM)
-                .setSmallIcon(R.drawable.ic_stat).setContentTitle("${r.time}  ${r.label}").setContentText("${Store.pcName} 의 알람")
+                .setSmallIcon(R.drawable.ic_stat).setContentTitle("${r.time}  ${r.label}").setContentText("$from 의 알람")
                 .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
                 .setOngoing(true).setAutoCancel(false).setFullScreenIntent(full, true).setContentIntent(full)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

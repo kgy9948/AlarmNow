@@ -31,6 +31,9 @@ namespace AlarmNow
             Alarms.Load(); Link.Load();
             _alarmsStamp = Stamp();
             Alarms.Changed += () => _alarmsStamp = Stamp();   // 창에서 바꾼 것은 다시 읽지 않음
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);   // 이 둘은 아래에서 컨트롤(_ui)을 먼저 만들기 때문에 여기서 (안 하면 시작하자마자 멈춤)
             // 시계 · 울림은 창과 따로 (테마를 바꿔 창을 다시 만들어도 멈추지 않게)
             _ui = new Control(); _ui.CreateControl(); var _ = _ui.Handle;
             Ringer.Init(_ui);

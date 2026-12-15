@@ -33,7 +33,7 @@ class ListenService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val n = NotificationCompat.Builder(this, Ringer.CH_SERVICE)
             .setSmallIcon(R.drawable.ic_stat).setContentTitle("AlarmNow 대기 중")
-            .setContentText(if (Store.pcName.isNotEmpty()) "${Store.pcName} 의 알람을 함께 울립니다" else "PC 와 연결해 주세요")
+            .setContentText(if (Store.pcName.isNotEmpty()) "${Store.pcName} 와 알람을 함께 울립니다" else "PC 와 연결해 주세요")
             .setOngoing(true).setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(Ringer.openApp(this)).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(1, n)
@@ -88,8 +88,8 @@ class ListenService : Service() {
         // 오래된 알람(폰이 꺼져 있던 동안 쌓인 것)은 울리지 않는다
         val age = System.currentTimeMillis() / 1000 - m.optLong("ts", 0)
         when (m.optString("t")) {
-            "ring" -> if (age < 120) Ringer.start(this, m.optString("id"), m.optString("label"), m.optString("time"), m.optInt("max", 600), m.optInt("snooze", 5))
-            "stop" -> Ringer.stop(this, m.optString("id"), reply = false)
+            "ring" -> if (age < 120 && Store.ringHere) Ringer.start(this, m.optString("id"), m.optString("label"), m.optString("time"), m.optInt("max", 600), m.optInt("snooze", 5), m.optString("from").ifBlank { Store.pcName })
+            "stop" -> { Ringer.stop(this, m.optString("id"), reply = false); AlarmWatch.remoteStop(m.optString("id"), m.optBoolean("snooze")) }
             "unpair" -> { Store.unpair(); stopSelf() }
         }
     }

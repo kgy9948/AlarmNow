@@ -154,7 +154,7 @@ namespace AlarmNow
         Device _pairing;
         void BuildDevices(FlowLayoutPanel f)
         {
-            Header(f, "기기", "폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 폰과 이어진 워치(Wear OS · Galaxy Watch 등)에도 알람 알림이 진동으로 갑니다.");
+            Header(f, "기기", "폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.");
 
             // 기본 울릴 곳
             var tc = new TCard("기본 울릴 곳", "알람마다 따로 정하지 않았을 때");
@@ -171,6 +171,9 @@ namespace AlarmNow
             seg.SelectedIndexChanged += (s, e) => { if (!_demo) Ringer.Mode = modes[seg.SelectedIndex]; pickRow.Visible = seg.SelectedIndex == 2; };
             Row(tc, "울릴 곳", L.Stack(seg, pickRow));
             Full(tc, Sub("하나만 울리게 하려면 '고른 것'에서 하나만 체크하세요."));
+            var pcOn = new TCheck(I18n.T("이 PC 에서 울리기 (끄면 폰 · 워치에서만 울림)")) { Checked = !Ringer.PcMute };
+            pcOn.CheckedChanged += (s, e) => { if (!_demo) Ringer.PcMute = !pcOn.Checked; };
+            Full(tc, pcOn);
             f.Controls.Add(tc);
 
             // 새 기기 연결
@@ -197,12 +200,18 @@ namespace AlarmNow
             var lc = new TCard("연결한 기기");
             var real = Link.Devices.Where(d => !string.IsNullOrEmpty(d.Name)).ToList();
             if (real.Count == 0) Full(lc, Sub("아직 연결한 기기가 없습니다."));
+            else Full(lc, Sub("폰 알람을 함께 울리려면 폰 앱에서 '이 폰 알람을 다른 기기에도 알리기'를 켜고 알림 접근을 허용하세요 (폰 시계 앱의 알람이 울릴 때를 알아챕니다)."));
             foreach (var d in real)
             {
                 var dd = d;
                 var test = new TButton("시험 울림", BtnKind.Ghost, ""); test.Click += (s, e) => Ringer.Ring(new Alarm { Hour = DateTime.Now.Hour, Minute = DateTime.Now.Minute, Label = I18n.T("시험 울림"), Targets = dd.Id });
                 var rm = new TButton("연결 끊기", BtnKind.Ghost, ""); rm.Click += (s, e) => { if (Dialogs.Confirm(this, I18n.F("{0} 와 연결을 끊을까요?", dd.Name), "끊기", "취소", true)) { if (!_demo) Link.Remove(dd); RefreshPage(); } };
                 Row(lc, d.Name, L.Row(L.Text(d.LastSeen == default ? I18n.T("응답 기록 없음") : I18n.F("마지막 응답 {0}", d.LastSeen.ToString("M/d HH:mm")), true), test, rm));
+                var ringHere = new TCheck(I18n.T("이 기기에서 울리기")) { Checked = !dd.Mute };
+                ringHere.CheckedChanged += (s, e) => { dd.Mute = !ringHere.Checked; if (!_demo) Link.Save(); };
+                var share = new TCheck(I18n.T("이 기기 알람이 울리면 다른 곳도 같이 울리기")) { Checked = dd.Share };
+                share.CheckedChanged += (s, e) => { dd.Share = share.Checked; if (!_demo) Link.Save(); };
+                Row(lc, "", L.Stack(ringHere, share));
             }
             f.Controls.Add(lc);
         }

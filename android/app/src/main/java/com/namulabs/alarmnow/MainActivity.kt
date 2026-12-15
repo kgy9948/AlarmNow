@@ -79,7 +79,7 @@ private fun Screen(act: MainActivity) {
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("AlarmNow", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = p.text)
-        Text("PC 에서 알람이 울리면 이 폰과 이어진 워치도 같이 울립니다.", fontSize = 14.sp, color = p.sub)
+        Text("PC 든 이 폰이든 한 곳에서 알람이 울리면, 연결된 모든 기기(PC · 폰 · 이어진 워치)가 같이 울립니다. 어디서 꺼도 전부 멈춥니다.", fontSize = 14.sp, color = p.sub)
 
         if (!Store.paired) {
             NowCard("PC 연결", "PC 의 AlarmNow › 기기 › '새 기기 연결 (QR)' 을 누르고 그 QR 을 찍으세요.") {
@@ -103,6 +103,11 @@ private fun Screen(act: MainActivity) {
                 if (Store.last.isNotEmpty()) Text("마지막 알람: ${Store.last}", fontSize = 13.sp, color = p.sub)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NowButton("이 폰에서 시험 울림") { Ringer.start(ctx, "local-test", "시험 울림", java.text.SimpleDateFormat("HH:mm").format(java.util.Date()), 60, 5) }
+                    NowButton("다른 기기 울려 보기") {
+                        Relay.send(JSONObject().put("t", "ring").put("id", "ph-test" + System.currentTimeMillis().toString(36)).put("label", "시험 울림 (${Relay.deviceName})")
+                            .put("time", java.text.SimpleDateFormat("HH:mm").format(java.util.Date())).put("dev", Relay.deviceName))
+                        Toast.makeText(ctx, "PC 와 다른 기기에서 울립니다. 거기서 끄세요.", Toast.LENGTH_SHORT).show()
+                    }
                     NowButton("연결 끊기") {
                         Relay.send(JSONObject().put("t", "bye"))
                         Store.unpair(); ListenService.stop(ctx)
@@ -112,6 +117,8 @@ private fun Screen(act: MainActivity) {
         }
 
         Permissions()
+
+        if (Store.paired) ShareCard()
 
         NowCard("설정") {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -134,6 +141,36 @@ private fun Screen(act: MainActivity) {
             }
             Text("NAMU.LABS · MIT 라이선스 · 메시지는 기기마다 다른 키로 암호화되어 중계 서버(ntfy)를 거칩니다.", fontSize = 12.sp, color = p.sub)
         }
+    }
+}
+
+/** 함께 울리기: 다른 기기 알람을 여기서 울릴지 · 이 폰 알람을 다른 기기에 알릴지 */
+@Composable
+private fun ShareCard() {
+    val p = LocalPal.current
+    val ctx = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); tick++ } }
+    @Suppress("UNUSED_EXPRESSION") tick
+    val access = AlarmWatch.allowed(ctx)
+    NowCard("함께 울리기") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("다른 기기(PC 등)의 알람을 이 폰에서도 울리기", Modifier.weight(1f), color = p.text)
+            Switch(Store.ringHere, { Store.saveRingHere(it) })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("이 폰 알람을 다른 기기에도 알리기", Modifier.weight(1f), color = p.text)
+            Switch(Store.share, { Store.saveShare(it) })
+        }
+        if (Store.share && !access) {
+            Text("이 폰 시계 앱의 알람이 울리는 것을 알아채려면 '알림 접근'을 허용해야 합니다. 알람 알림만 보고, 다른 알림 내용은 보내지 않습니다.", fontSize = 13.sp, color = p.sub)
+            NowButton("알림 접근 허용", primary = true) {
+                val i = if (Build.VERSION.SDK_INT >= 30) Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, AlarmWatch.component(ctx).flattenToString())
+                        else Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { runCatching { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+            }
+        } else if (Store.share) Text("시계 앱 알람이 울리면 PC 와 다른 기기도 같이 울립니다. 어디서 끄면 이 폰의 알람도 꺼집니다.", fontSize = 13.sp, color = p.sub)
+        Text("PC 에서도 기기마다 '이 기기에서 울리기'를 끌 수 있습니다.", fontSize = 12.sp, color = p.sub)
     }
 }
 

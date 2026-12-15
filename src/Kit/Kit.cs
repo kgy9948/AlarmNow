@@ -227,8 +227,8 @@ namespace NowKit
         public static void RunGui(Func<Form> make)
         {
             Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            try { Application.SetCompatibleTextRenderingDefault(false); } catch (InvalidOperationException) { }   // 앱이 창보다 먼저 컨트롤을 만들었으면 이미 정해짐
+            try { Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); } catch (InvalidOperationException) { }
             Application.ThreadException += (s, e) => { Log("오류: " + e.Exception); Dialogs.Error(null, "예상하지 못한 오류가 났습니다.\n\n" + e.Exception.Message); };
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("치명적 오류: " + e.ExceptionObject);
             I18n.Init(Get("lang", "auto"));

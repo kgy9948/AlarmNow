@@ -77,6 +77,10 @@ object Store {
     /** 화면 테마: system · dark · light */
     var theme by mutableStateOf("system")
     var vibrate by mutableStateOf(true)
+    /** 다른 기기(PC · 다른 폰)의 알람을 이 폰에서도 울리기 */
+    var ringHere by mutableStateOf(true)
+    /** 이 폰 시계 앱의 알람이 울리면 PC · 다른 기기에도 알리기 (알림 접근 필요) */
+    var share by mutableStateOf(true)
     var status by mutableStateOf("")
     var connected by mutableStateOf(false)
     /** 마지막으로 받은 알람 (화면에 표시) */
@@ -94,10 +98,13 @@ object Store {
         server = p.getString("server", "") ?: ""; down = p.getString("down", "") ?: ""; up = p.getString("up", "") ?: ""
         pcName = p.getString("pc", "") ?: ""; theme = p.getString("theme", "system") ?: "system"
         vibrate = p.getBoolean("vibrate", true); last = p.getString("last", "") ?: ""
+        ringHere = p.getBoolean("ringHere", true); share = p.getBoolean("share", true)
     }
 
     fun saveTheme(t: String) { theme = t; p.edit().putString("theme", t).apply() }
     fun saveVibrate(v: Boolean) { vibrate = v; p.edit().putBoolean("vibrate", v).apply() }
+    fun saveRingHere(v: Boolean) { ringHere = v; p.edit().putBoolean("ringHere", v).apply() }
+    fun saveShare(v: Boolean) { share = v; p.edit().putBoolean("share", v).apply() }
     fun saveLast(s: String) { last = s; p.edit().putString("last", s).apply() }
 
     /** 페어링 코드: alarmnow://pair?v=1&s=<서버>&k=<키>&d=<PC→폰 토픽>&u=<폰→PC 토픽>&i=<자리 id>&n=<PC 이름> */
