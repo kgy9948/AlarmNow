@@ -33,6 +33,7 @@ class App : Application() {
         PhoneAlarms.init(this)
         Ringer.channels(this)
         PhoneAlarms.schedule(this)
+        runCatching { Labs.recover(this) }
     }
 }
 
@@ -102,6 +103,9 @@ object Store {
     var labShake by mutableStateOf(false)
     var labFlash by mutableStateOf(false)
     var labBright by mutableStateOf(false)
+    var labVol by mutableStateOf(false)
+    var labDnd by mutableStateOf(false)
+    var labWake by mutableStateOf(false)
 
     val paired get() = down.isNotEmpty() && key != null
     val key: ByteArray? get() = p.getString("key", null)?.let { runCatching { Crypto.b64(it) }.getOrNull() }
@@ -119,6 +123,7 @@ object Store {
         sound = p.getString("sound", "") ?: ""; fade = p.getInt("fade", 0); snooze = p.getInt("snoozeMin", 5); ringMax = p.getInt("ringMax", 10)
         pcNextAt = p.getLong("pcNextAt", 0); pcNextLabel = p.getString("pcNextLabel", "") ?: ""; pcNextTime = p.getString("pcNextTime", "") ?: ""
         labShake = p.getBoolean("lab.shake", false); labFlash = p.getBoolean("lab.flash", false); labBright = p.getBoolean("lab.bright", false)
+        labVol = p.getBoolean(Labs.VOL, false); labDnd = p.getBoolean(Labs.DND, false); labWake = p.getBoolean(Labs.WAKE, false)
     }
 
     fun saveSound(v: String) { sound = v; p.edit().putString("sound", v).apply() }
@@ -129,7 +134,8 @@ object Store {
         p.edit().putLong("pcNextAt", at).putString("pcNextLabel", label).putString("pcNextTime", time).apply()
     }
     fun saveLab(key: String, v: Boolean) {
-        when (key) { "lab.shake" -> labShake = v; "lab.flash" -> labFlash = v; "lab.bright" -> labBright = v }
+        when (key) { "lab.shake" -> labShake = v; "lab.flash" -> labFlash = v; "lab.bright" -> labBright = v
+            Labs.VOL -> labVol = v; Labs.DND -> labDnd = v; Labs.WAKE -> labWake = v }
         p.edit().putBoolean(key, v).apply()
     }
 

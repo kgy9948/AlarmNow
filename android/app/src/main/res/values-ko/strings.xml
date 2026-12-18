@@ -45,4 +45,27 @@
     <string name="lab_flash_desc">알람이 울리는 동안 카메라 플래시가 깜빡입니다 (플래시가 있는 폰만).</string>
     <string name="lab_bright">🧪 알람 화면 밝기 최대</string>
     <string name="lab_bright_desc">알람 화면이 떠 있는 동안만 화면 밝기를 최대로 올립니다.</string>
+    <string name="lab_wake">🧪 일어났는지 확인</string>
+    <string name="lab_wake_desc">알람을 끄고 3분 뒤 \'일어났나요?\'를 묻습니다. 90초 안에 누르지 않으면 이 폰에서 다시 울립니다.</string>
+    <string name="wc_title">일어났나요?</string>
+    <string name="wc_text">90초 안에 누르지 않으면 다시 울립니다.</string>
+    <string name="wc_ok">일어났어요</string>
+    <string name="labs_sys_warn">아래 스위치는 이 폰의 시스템 설정을 알람이 울리는 동안만 바꾸고, 끝나면 되돌립니다. 켤 때 경고가 뜹니다.</string>
+    <string name="lab_vol">🧪 알람 음량 최소 60 % 보장</string>
+    <string name="lab_vol_desc">폰의 알람 음량이 60 % 보다 작으면 알람이 울리는 동안만 60 % 로 올리고, 끝나면 되돌립니다.</string>
+    <string name="lab_vol_now">지금 알람 음량: %1$s</string>
+    <string name="lab_vol_warn">이 기능은 이 폰의 시스템 설정을 바꿉니다.\n\n바꾸는 값: 시스템 알람 음량 (AudioManager STREAM_ALARM), 이 앱의 알람이 울리는 동안만. 최대의 60 % 보다 작으면 60 % 로 올립니다.\n\n생길 수 있는 문제: 정해 둔 것보다 크게, 조용한 곳에서도 크게 울립니다. 같은 때 울리는 다른 앱의 알람도 커집니다.\n\n되돌리는 법: 알람이 끝나면 원래 음량으로 저절로 되돌립니다 (울리는 동안 직접 바꿨으면 그 값을 둠). 앱이 갑자기 꺼져도 다음에 켤 때 되돌립니다. 이 스위치를 끄거나 실험실 › 모두 되돌리기로도 되돌립니다.</string>
+    <string name="lab_dnd">🧪 방해 금지 모드여도 울리기</string>
+    <string name="lab_dnd_desc">방해 금지가 알람을 막고 있으면 알람이 울리는 동안만 \'알람만 허용\'으로 바꾸고, 끝나면 되돌립니다. 방해 금지 권한이 필요합니다.</string>
+    <string name="lab_dnd_warn">이 기능은 이 폰의 시스템 설정을 바꿉니다.\n\n바꾸는 값: 방해 금지 모드 (NotificationManager interruption filter). 이 앱의 알람이 울리는 동안만, 방해 금지가 알람을 막고 있을 때(\'모두 차단\' 이나 알람을 뺀 우선순위 모드)만 \'알람만 허용\'으로 바꿉니다. AlarmNow 에 방해 금지 권한을 허용해야 합니다.\n\n생길 수 있는 문제: 울리는 동안 다른 앱의 알람도 소리가 날 수 있고, 방해 금지 아이콘 · 상태가 잠깐 바뀝니다. 일부 폰은 앱이 방해 금지를 바꿨다는 안내를 띄웁니다.\n\n되돌리는 법: 알람이 끝나면 원래 모드로 저절로 되돌립니다 (울리는 동안 직접 바꿨으면 그 설정을 둠). 앱이 갑자기 꺼져도 다음에 켤 때 되돌립니다. 이 스위치를 끄거나 실험실 › 모두 되돌리기로도 되돌리고, 권한은 설정 › 방해 금지 권한에서 뺄 수 있습니다.</string>
+    <string name="lab_dnd_unsupported">Android 15 이상에서는 쓸 수 없습니다: 사용자가 켠 방해 금지를 앱이 풀 수 없게 바뀌었습니다. 대신 방해 금지 설정에서 알람을 허용해 두세요.</string>
+    <string name="lab_dnd_need">AlarmNow 에 방해 금지 권한을 허용해야 동작합니다.</string>
+    <string name="lab_dnd_allow">방해 금지 권한 허용</string>
+    <string name="lab_sys_title">시스템 설정을 바꿉니다</string>
+    <string name="lab_understood">이해했고 켭니다</string>
+    <string name="lab_pending_none">실험실이 바꿔 둔 시스템 값이 없습니다.</string>
+    <string name="lab_pending_vol">지금 바꿔 둔 값: 알람 음량 (원래 %1$d)</string>
+    <string name="lab_pending_dnd">지금 바꿔 둔 값: 방해 금지 (원래 filter %1$d)</string>
+    <string name="lab_revert_all">모두 되돌리기</string>
+    <string name="lab_revert_q">실험실이 바꾼 시스템 값을 지금 바로 모두 원래대로 되돌리고, 실험 기능을 모두 끕니다.</string>
 </resources>

@@ -31,7 +31,7 @@ import org.json.JSONObject
  */
 object Ringer {
     const val CH_SERVICE = "service"
-    private const val CH_ALARM = "alarm"
+    const val CH_ALARM = "alarm"
     private const val NOTE_ID = 7
 
     /** 지금 울리는 알람 (없으면 null) — 알람 화면이 따라온다 */
@@ -66,6 +66,7 @@ object Ringer {
     fun start(ctx: Context, id: String, label: String, time: String, maxSeconds: Int, snooze: Int, from: String = Store.pcName, sound: String = "", vibrate: Boolean = Store.vibrate) {
         main.post {
             stopSound(ctx)
+            runCatching { Labs.ringStarted(ctx) }   // 🧪 알람 음량 보장 · 방해 금지 잠깐 풀기 (켜 둔 것만)
             val r = Ring(id, label.ifBlank { ctx.getString(R.string.alarm) }, time, snooze.coerceIn(1, 60), from)
             active = r
             Store.saveLast("${r.time} ${r.label}")
@@ -155,6 +156,7 @@ object Ringer {
         val r = active ?: return
         if (!r.id.startsWith("local")) Relay.send(JSONObject().put("t", what).put("id", r.id).put("dev", Relay.deviceName))
         if (what == "snooze" && r.id.startsWith("pa-")) PhoneAlarms.snooze(ctx, r.id, r.snooze)   // 이 폰 알람의 다시 알림은 이 폰이 맡음
+        if (what == "dismiss") Labs.afterDismiss(ctx, r.id)
         stop(ctx, r.id, reply = false)
     }
 
@@ -165,6 +167,7 @@ object Ringer {
             if (reply && !r.id.startsWith("local")) Relay.send(JSONObject().put("t", "dismiss").put("id", r.id).put("dev", Relay.deviceName))
             active = null
             stopSound(ctx)
+            runCatching { Labs.ringEnded(ctx) }
             RingService.stop(ctx)
             runCatching { NotificationManagerCompat.from(ctx).cancel(NOTE_ID) }
         }

@@ -3,6 +3,7 @@
 //   lab.math   PC 에서 끄려면 계산 문제 풀기
 //   lab.speak  알람 이름을 소리 내어 읽기 (Windows 음성)
 //   lab.remind 울리기 10분 전 알림 영역 말풍선 (눌러서 이번 한 번 건너뛰기)
+//   lab.keepawake 알람 5분 전부터 울릴 때까지 절전 막기 · 시스템을 건드리는 것(lab.wakeplan · lab.unmute)은 LabsSys.cs
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,6 +19,7 @@ namespace AlarmNow
         public static bool Math { get => Kit.GetBool("lab.math", false); set => Kit.Set("lab.math", value); }
         public static bool Speak { get => Kit.GetBool("lab.speak", false); set => Kit.Set("lab.speak", value); }
         public static bool Remind { get => Kit.GetBool("lab.remind", false); set => Kit.Set("lab.remind", value); }
+        public static bool KeepAwake { get => Kit.GetBool("lab.keepawake", false); set { Kit.Set("lab.keepawake", value); Kick(); } }
 
         /// <summary>시계(1초마다, UI 스레드)에서 부름. 30초마다만 실제로 일함</summary>
         static DateTime _lastTick;
@@ -30,6 +32,28 @@ namespace AlarmNow
             _lastTick = now;
             if (Wake) UpdateWake(); else if (_wakeAt != null) CancelWake();
             if (Remind) CheckRemind(now);
+            UpdateKeepAwake(now);
+        }
+
+        // ── 알람 직전 절전 막기 ──
+        static bool _preHold, _ringHold, _ringDisplay;
+        /// <summary>5분 안에 알람이 있으면 절전 막기 (30초마다 다시 봄)</summary>
+        static void UpdateKeepAwake(DateTime now)
+        {
+            bool want = false;
+            if (KeepAwake) { var n = Alarms.Upcoming(now); want = n != null && (n.Value.at - now).TotalMinutes <= 5; }
+            if (want == _preHold) return;
+            _preHold = want;
+            Kit.Log(want ? "실험실: 알람 5분 전 → 절전 막기" : "실험실: 절전 막기 풀기");
+            ApplyExec();
+        }
+        public static bool HoldingAwake => _preHold;
+        static void ApplyExec()
+        {
+            uint f = ES_CONTINUOUS;
+            if (_ringHold || _preHold) f |= ES_SYSTEM_REQUIRED;
+            if (_ringHold && _ringDisplay) f |= ES_DISPLAY_REQUIRED;
+            SetThreadExecutionState(f);
         }
 
         // ── 절전에서 깨우기 ──
@@ -66,9 +90,20 @@ namespace AlarmNow
         }
         public static void CancelWake() { if (_timer != IntPtr.Zero) CancelWaitableTimer(_timer); _wakeAt = null; }
 
-        /// <summary>울리는 동안 절전 · 화면 꺼짐 막기 (타이머로 깨어난 PC 가 다시 잠들지 않게)</summary>
-        public static void RingStarted(bool onPc) { if (Wake) SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | (onPc ? ES_DISPLAY_REQUIRED : 0)); }
-        public static void RingEnded() { SetThreadExecutionState(ES_CONTINUOUS); }
+        /// <summary>울리는 동안 절전 · 화면 꺼짐 막기 (타이머로 깨어난 PC 가 다시 잠들지 않게) · 🧪 음소거 해제</summary>
+        public static void RingStarted(bool onPc)
+        {
+            if (Wake) { _ringHold = true; _ringDisplay = onPc; }
+            if (onPc && VolumeGuard.On) VolumeGuard.Begin();
+            ApplyExec();
+        }
+        public static void RingEnded()
+        {
+            _ringHold = false; _ringDisplay = false;
+            VolumeGuard.End();
+            _preHold = false;   // 울렸으니 이번 것은 끝 (다음 Tick 에서 다시 봄)
+            ApplyExec();
+        }
 
         // ── 계산 문제 ──
         public sealed class MathQuiz

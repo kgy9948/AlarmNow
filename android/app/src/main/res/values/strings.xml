@@ -45,4 +45,27 @@
     <string name="lab_flash_desc">The camera flash blinks while an alarm rings (if the phone has one).</string>
     <string name="lab_bright">🧪 Full brightness on the alarm screen</string>
     <string name="lab_bright_desc">The alarm screen turns the brightness all the way up (only while it is shown).</string>
+    <string name="lab_wake">🧪 Wake-up check</string>
+    <string name="lab_wake_desc">3 minutes after you dismiss an alarm, asks \"Are you up?\". If you don\'t tap it within 90 seconds, the alarm rings again on this phone.</string>
+    <string name="wc_title">Are you up?</string>
+    <string name="wc_text">Tap within 90 seconds or the alarm rings again.</string>
+    <string name="wc_ok">I\'m up</string>
+    <string name="labs_sys_warn">The switches below change system settings on this phone, only while an alarm rings, and put them back when it ends. A warning shows before turning them on.</string>
+    <string name="lab_vol">🧪 Keep alarm volume at least 60 %</string>
+    <string name="lab_vol_desc">If the phone\'s alarm volume is below 60 %, raises it to 60 % while an alarm rings and puts it back afterwards.</string>
+    <string name="lab_vol_now">Alarm volume now: %1$s</string>
+    <string name="lab_vol_warn">This changes a system setting on this phone.\n\nWhat changes: the system alarm volume (AudioManager STREAM_ALARM), only while an alarm from this app rings. If it is below 60 % of the maximum it is raised to 60 %.\n\nPossible problems: alarms are louder than you set them, also in quiet places. Other apps\' alarms that ring at the same moment are louder too.\n\nHow to undo: when the alarm ends the original volume comes back by itself (if you changed it yourself while it rang, your value is kept). If the app is closed unexpectedly it restores it the next time it starts. You can also turn this off or press Labs › Revert all.</string>
+    <string name="lab_dnd">🧪 Ring through Do Not Disturb</string>
+    <string name="lab_dnd_desc">If Do Not Disturb is blocking alarms, switches it to \'Alarms only\' while an alarm rings, then back. Needs Do Not Disturb access.</string>
+    <string name="lab_dnd_warn">This changes a system setting on this phone.\n\nWhat changes: the Do Not Disturb mode (NotificationManager interruption filter). Only while an alarm from this app rings, and only if Do Not Disturb is blocking alarms (\'Total silence\', or priority mode without alarms), it is set to \'Alarms only\'. This needs you to allow Do Not Disturb access for AlarmNow.\n\nPossible problems: while it rings, other apps\' alarms can make sound too, and the Do Not Disturb icon or state may change for a moment. Some phones show a notice that an app changed Do Not Disturb.\n\nHow to undo: when the alarm ends the original mode comes back by itself (if you changed it yourself while it rang, your setting is kept). If the app is closed unexpectedly it restores it the next time it starts. You can also turn this off or press Labs › Revert all, and remove the access in Settings › Do Not Disturb access.</string>
+    <string name="lab_dnd_unsupported">Not available on Android 15 and later: apps can no longer turn off Do Not Disturb that you set. Allow alarms in your Do Not Disturb settings instead.</string>
+    <string name="lab_dnd_need">Allow Do Not Disturb access for AlarmNow, otherwise this does nothing.</string>
+    <string name="lab_dnd_allow">Allow Do Not Disturb access</string>
+    <string name="lab_sys_title">This changes system settings</string>
+    <string name="lab_understood">I understand, turn it on</string>
+    <string name="lab_pending_none">Labs hasn\'t left any system setting changed.</string>
+    <string name="lab_pending_vol">Changed now: alarm volume (original %1$d)</string>
+    <string name="lab_pending_dnd">Changed now: Do Not Disturb (original filter %1$d)</string>
+    <string name="lab_revert_all">Revert all</string>
+    <string name="lab_revert_q">Puts every system value Labs changed back to the original right away and turns all experiments off.</string>
 </resources>

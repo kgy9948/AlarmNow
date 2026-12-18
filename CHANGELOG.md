@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.0 — 2026-12-18
+- **🧪 실험실 2차** (모두 기본 꺼짐). 시스템 설정을 바꾸는 기능은 켤 때 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법을 보여 주는 경고를 띄우고 '이해했고 켭니다'를 눌러야 켜집니다. 바꾸기 전 값을 저장해 두었다가 끄면 정확히 되돌립니다.
+- ⚠ PC — **전원 계획에서 절전 모드 해제 타이머 허용**: 지금 전원 계획의 '절전 모드 해제 타이머 허용'(SUB_SLEEP / RTCWAKE)을 전원 연결 · 배터리 모두 '사용'으로 바꿔 '절전에서 깨워 울리기'가 실제로 PC 를 깨우게 합니다 (관리자 권한이 필요하면 그때만 물음).
+- ⚠ PC — **울릴 때 음소거 해제 · 음량 50 % 보장**: PC 에서 울리는 동안만 Windows 음소거를 풀고 음량을 50 % 로 올렸다가, 끝나면 원래대로 (앱이 갑자기 꺼져도 다음 시작 때 되돌림).
+- PC — **알람 5분 전부터 절전 막기**: 다음 알람 직전에 PC 가 저절로 잠들어 알람을 놓치지 않게 (시스템 설정은 바꾸지 않음).
+- ⚠ 폰 — **알람 음량 최소 60 % 보장**: 알람 음량이 너무 작으면 울리는 동안만 60 % 로 올렸다가 되돌림.
+- ⚠ 폰 — **방해 금지 모드여도 울리기**: 방해 금지가 알람을 막고 있으면 울리는 동안만 '알람만 허용'으로 바꿨다가 되돌림 (방해 금지 권한 필요 · Android 14 까지, 15 이상은 앱이 바꿀 수 없어 안내만).
+- 폰 — **일어났는지 확인**: 알람을 끄고 3분 뒤 '일어났나요?'를 묻고, 90초 안에 누르지 않으면 다시 울림.
+- **실험실 › 모두 되돌리기** (PC · 폰): 실험실이 바꾼 시스템 값을 모두 원래대로 되돌리고 실험 기능을 모두 끕니다. PC 는 명령 줄 `alarmnow labs` (상태) · `alarmnow labs revert`, 앱을 제거할 때도 되돌립니다.
+- 폰 앱도 1.3.0
+
+---
+- **🧪 Labs, round 2** (all off by default). Features that change system settings show a warning first — what changes, possible problems and how to undo — and only turn on after 'I understand, turn it on'. The original values are saved and restored exactly when turned off.
+- ⚠ PC — **Allow wake timers in the power plan**: sets 'Allow wake timers' (SUB_SLEEP / RTCWAKE) in the current power plan to Enable for both plugged in and on battery, so 'Wake from sleep to ring' can actually wake the PC (asks for admin rights only if needed).
+- ⚠ PC — **Unmute and ensure 50 % volume while ringing**: unmutes Windows and raises it to 50 % only while an alarm rings on the PC, then puts it back (also after an unexpected exit, at the next start).
+- PC — **Stay awake 5 minutes before an alarm**: keeps the PC from falling asleep on its own right before the next alarm (no system settings changed).
+- ⚠ Phone — **Keep alarm volume at least 60 %**: if the alarm volume is too low, raises it to 60 % only while ringing, then restores it.
+- ⚠ Phone — **Ring through Do Not Disturb**: if Do Not Disturb is blocking alarms, switches it to 'Alarms only' while ringing, then back (needs Do Not Disturb access; Android 14 and earlier — on 15+ apps can't change it, so it only explains).
+- Phone — **Wake-up check**: 3 minutes after you dismiss, asks "Are you up?"; if you don't tap within 90 seconds, it rings again.
+- **Labs › Revert all** (PC and phone): puts back every system value Labs changed and turns all experiments off. On the PC also `alarmnow labs` (status) / `alarmnow labs revert`, and uninstalling restores them too.
+- Phone app is 1.3.0 too
+
 ## 1.2.0 — 2026-12-18
 - **폰에서도 알람 추가**: 폰 앱의 '이 폰 알람'에서 시각 · 반복 요일 · 이름 · 소리 · 진동 · 켜기/끄기를 정하고 고치거나 지울 수 있습니다. 폰이 직접 정확한 시각을 지키고(절전 중에도), 울리면 PC 와 연결된 다른 기기도 같이 울립니다. 어디서 꺼도 전부 멈추고, 다시 알림은 폰이 맡습니다. 알람마다 'PC · 다른 기기도 같이 울리기'를 끌 수 있습니다.
 - **빠른 알람(타이머)**: 5분 · 10분 · 15분 · 30분 · 1시간 뒤 또는 직접 정한 분 뒤에 한 번 울리고, 울리면 목록에서 사라집니다. 알림 영역 메뉴와 CLI(`alarmnow in 10`)에서도. 다시 알림도 초 단위로 정확해졌습니다.

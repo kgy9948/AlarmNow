@@ -368,7 +368,60 @@ namespace AlarmNow
             Lab("🧪 10분 전 미리 알림", "알람 10분 전에 알림 영역에 말풍선을 띄웁니다. 말풍선을 누르면 이번 한 번만 건너뛸 수 있습니다.",
                 () => Labs.Remind, v => Labs.Remind = v);
             if (Labs.Wake && Labs.WakeAt is DateTime w) Full(c, Sub(I18n.F("다음 깨우기: {0}", w.ToString("M/d HH:mm:ss"))));
+            Lab("🧪 알람 5분 전부터 절전 막기", "다음 알람 5분 전부터 울릴 때까지 PC 가 저절로 절전에 들어가지 않게 합니다 (PC 가 잠들면 PC 알람도, 폰 · 기기로 보내는 알람도 멈추므로). 덮개를 닫거나 직접 절전하는 것은 막지 않습니다. 시스템 설정은 바꾸지 않습니다.",
+                () => Labs.KeepAwake, v => Labs.KeepAwake = v);
+            if (Labs.KeepAwake && Labs.HoldingAwake) Full(c, Sub("지금 절전을 막는 중 (곧 알람)"));
             f.Controls.Add(c);
+
+            // ── 시스템을 건드리는 실험 기능 (경고 · 백업 · 정확히 되돌리기) ──
+            var sys = new TCard("시스템을 바꾸는 실험 기능");
+            Full(sys, L.Color_(I18n.T("⚠ 아래 기능은 Windows 설정을 바꿉니다. 켜기 전에 원래 값을 저장해 두고, 끄거나 '모두 되돌리기'를 누르면 정확히 원래대로 되돌립니다. 앱을 제거할 때도 되돌립니다."), Color.FromArgb(0xE0, 0x8A, 0x00), true));
+            void SysLab(string name, string desc, Func<bool> get, Func<bool, string> set, string warn, string status = null)
+            {
+                var cb = new TCheck(name) { Checked = get() };
+                bool busy = false;
+                cb.CheckedChanged += (s, e) =>
+                {
+                    if (busy || _demo) return;
+                    void Undo() { busy = true; cb.Checked = !cb.Checked; busy = false; }
+                    if (cb.Checked && !Dialogs.Confirm(this, warn, "이해했고 켭니다", "취소", true, "시스템 설정을 바꿉니다")) { Undo(); return; }
+                    string err = set(cb.Checked);
+                    if (err != null) { Undo(); Dialogs.Error(this, err); }
+                    RefreshPage();
+                };
+                var st = L.Stack(cb, L.Text(desc, true, 760));
+                if (status != null) st.Controls.Add(L.Text(status, true, 760));
+                Full(sys, st);
+            }
+            SysLab("🧪 전원 계획에서 절전 모드 해제 타이머 허용", "'절전에서 깨워 울리기'가 실제로 PC 를 깨울 수 있게, 지금 전원 계획의 '절전 모드 해제 타이머 허용'을 전원 연결 · 배터리 모두 '사용'으로 바꿉니다. 관리자 권한을 물을 수 있습니다.",
+                () => WakePlan.On || WakePlan.HasBackup, v => v ? WakePlan.Enable() : WakePlan.Restore(),
+                "이 기능은 Windows 전원 계획 설정을 바꿉니다.\n\n"
+                + "바꾸는 값 (지금 쓰는 전원 계획):\n절전 › 절전 모드 해제 타이머 허용 (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)\n전원 연결(AC) = 1 (사용), 배터리(DC) = 1 (사용)\n\n"
+                + "생길 수 있는 문제: 이 앱뿐 아니라 다른 앱 · Windows 업데이트 등이 예약한 시각에도 PC 가 절전에서 깨어납니다. 가방 속 노트북이 깨어나 배터리가 닳거나 뜨거워질 수 있습니다.\n\n"
+                + "되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: alarmnow labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.",
+                WakePlan.Status());
+            SysLab("🧪 울릴 때 음소거 해제 · 음량 50 % 보장", "PC 에서 울릴 때 Windows 가 음소거이거나 음량이 50 % 보다 작으면, 울리는 동안만 음소거를 풀고 50 % 로 올립니다. 알람이 끝나면 원래대로 되돌립니다.",
+                () => VolumeGuard.On, v => { Kit.Set(VolumeGuard.Key, v); if (!v) VolumeGuard.RestoreNow(false); return null; },
+                "이 기능은 Windows 소리 설정을 잠깐 바꿉니다.\n\n"
+                + "바꾸는 값 (기본 출력 장치, 알람이 울리는 동안만):\n마스터 음소거 = 끔, 마스터 음량 = 50 % (원래 더 크면 그대로)\n\n"
+                + "생길 수 있는 문제: 회의 · 도서관 등 조용히 해 둔 곳에서도 PC 알람이 소리 내어 울립니다. 알람이 울리는 동안에는 다른 앱 소리도 같이 커집니다.\n\n"
+                + "되돌리는 법: 알람이 끝나면 저절로 원래 음소거 · 음량으로 되돌립니다 (울리는 동안 직접 바꿨으면 그 값을 둠). 앱이 갑자기 꺼져도 다음에 켤 때 되돌리고, 이 칸을 끄거나 실험실 › 모두 되돌리기로도 되돌립니다.");
+            f.Controls.Add(sys);
+
+            var rv = new TCard("되돌리기");
+            string pending = LabsSys.Pending();
+            Full(rv, Sub(pending == null ? "실험실이 바꿔 둔 시스템 값이 없습니다." : I18n.T("바꿔 둔 값:") + "\n" + pending));
+            var all = new TButton("모두 되돌리기", BtnKind.Normal, "");
+            all.Click += (s, e) =>
+            {
+                if (_demo) return;
+                if (!Dialogs.Confirm(this, "실험실이 바꾼 Windows 값을 모두 원래대로 되돌리고, 실험 기능을 모두 끕니다.", "모두 되돌리기", "취소")) return;
+                string err = LabsSys.RevertAll();
+                if (err != null) Dialogs.Error(this, err); else Dialogs.Info(this, "모두 되돌렸습니다.");
+                RefreshPage();
+            };
+            Full(rv, all);
+            f.Controls.Add(rv);
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";

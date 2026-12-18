@@ -14,6 +14,8 @@
     <!-- 이 폰에서 만든 알람: 정확한 시각에 (알람 앱) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 🧪 실험실: 알람이 울리는 동안만 방해 금지를 '알람만 허용'으로 (사용자가 허용해야 동작, 기본 꺼짐) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <application
         android:name=".App"
@@ -67,6 +69,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".ActionReceiver" android:exported="false" />
+        <receiver android:name=".LabReceiver" android:exported="false" />
         <receiver android:name=".AlarmReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />

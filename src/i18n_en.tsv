@@ -129,3 +129,45 @@ PC 음량	PC volume
 예정 없음	Nothing scheduled
 다음 {0}	Next {0}
 {0} 에서 울리는 알람	Alarm from {0}
+🧪 알람 5분 전부터 절전 막기	🧪 Stay awake 5 minutes before an alarm
+다음 알람 5분 전부터 울릴 때까지 PC 가 저절로 절전에 들어가지 않게 합니다 (PC 가 잠들면 PC 알람도, 폰 · 기기로 보내는 알람도 멈추므로). 덮개를 닫거나 직접 절전하는 것은 막지 않습니다. 시스템 설정은 바꾸지 않습니다.	Keeps the PC from going to sleep on its own from 5 minutes before the next alarm until it rings (a sleeping PC can't ring or send alarms to phones and devices). Closing the lid or choosing Sleep still works. No system settings are changed.
+지금 절전을 막는 중 (곧 알람)	Keeping the PC awake now (alarm coming up)
+시스템을 바꾸는 실험 기능	Experiments that change system settings
+⚠ 아래 기능은 Windows 설정을 바꿉니다. 켜기 전에 원래 값을 저장해 두고, 끄거나 '모두 되돌리기'를 누르면 정확히 원래대로 되돌립니다. 앱을 제거할 때도 되돌립니다.	⚠ These change Windows settings. The original values are saved before turning on, and restored exactly when you turn them off or press 'Revert all'. Uninstalling the app restores them too.
+이해했고 켭니다	I understand, turn it on
+시스템 설정을 바꿉니다	This changes system settings
+🧪 전원 계획에서 절전 모드 해제 타이머 허용	🧪 Allow wake timers in the power plan
+'절전에서 깨워 울리기'가 실제로 PC 를 깨울 수 있게, 지금 전원 계획의 '절전 모드 해제 타이머 허용'을 전원 연결 · 배터리 모두 '사용'으로 바꿉니다. 관리자 권한을 물을 수 있습니다.	So that 'Wake from sleep to ring' can actually wake the PC, sets 'Allow wake timers' in the current power plan to 'Enable' for both plugged in and on battery. May ask for admin rights.
+이 기능은 Windows 전원 계획 설정을 바꿉니다.	This changes a Windows power plan setting.
+바꾸는 값 (지금 쓰는 전원 계획):	What changes (current power plan):
+절전 › 절전 모드 해제 타이머 허용 (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)	Sleep › Allow wake timers (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)
+전원 연결(AC) = 1 (사용), 배터리(DC) = 1 (사용)	Plugged in (AC) = 1 (Enable), On battery (DC) = 1 (Enable)
+생길 수 있는 문제: 이 앱뿐 아니라 다른 앱 · Windows 업데이트 등이 예약한 시각에도 PC 가 절전에서 깨어납니다. 가방 속 노트북이 깨어나 배터리가 닳거나 뜨거워질 수 있습니다.	Possible problems: the PC will also wake from sleep for timers set by other apps, Windows Update and so on. A laptop in a bag may wake up, drain its battery or get hot.
+되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: alarmnow labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.	How to undo: turn this off or use Labs › Revert all (command line: alarmnow labs revert). The values from before the change are saved and put back exactly in that power plan. Uninstalling the app restores them too.
+🧪 울릴 때 음소거 해제 · 음량 50 % 보장	🧪 Unmute and ensure 50 % volume while ringing
+PC 에서 울릴 때 Windows 가 음소거이거나 음량이 50 % 보다 작으면, 울리는 동안만 음소거를 풀고 50 % 로 올립니다. 알람이 끝나면 원래대로 되돌립니다.	When an alarm rings on the PC and Windows is muted or below 50 %, unmutes and raises it to 50 % only while it rings. Puts it back when the alarm ends.
+이 기능은 Windows 소리 설정을 잠깐 바꿉니다.	This briefly changes Windows sound settings.
+바꾸는 값 (기본 출력 장치, 알람이 울리는 동안만):	What changes (default output device, only while an alarm rings):
+마스터 음소거 = 끔, 마스터 음량 = 50 % (원래 더 크면 그대로)	Master mute = off, master volume = 50 % (left as is if already louder)
+생길 수 있는 문제: 회의 · 도서관 등 조용히 해 둔 곳에서도 PC 알람이 소리 내어 울립니다. 알람이 울리는 동안에는 다른 앱 소리도 같이 커집니다.	Possible problems: the PC alarm makes sound even where you muted it on purpose (meetings, libraries). Other apps get louder too while the alarm rings.
+되돌리는 법: 알람이 끝나면 저절로 원래 음소거 · 음량으로 되돌립니다 (울리는 동안 직접 바꿨으면 그 값을 둠). 앱이 갑자기 꺼져도 다음에 켤 때 되돌리고, 이 칸을 끄거나 실험실 › 모두 되돌리기로도 되돌립니다.	How to undo: the original mute and volume come back by themselves when the alarm ends (if you changed them yourself while it rang, your value is kept). If the app closes unexpectedly it restores them next time it starts; turning this off or Labs › Revert all also restores them.
+되돌리기	Revert
+실험실이 바꿔 둔 시스템 값이 없습니다.	Labs hasn't changed any system settings.
+실험실이 바꿔 둔 시스템 값이 없습니다	Labs hasn't changed any system settings
+바꿔 둔 값:	Changed values:
+모두 되돌리기	Revert all
+실험실이 바꾼 Windows 값을 모두 원래대로 되돌리고, 실험 기능을 모두 끕니다.	Puts every Windows value Labs changed back to the original and turns all experiments off.
+모두 되돌렸습니다.	Everything has been reverted.
+사용 안 함	Off
+사용	On
+중요한 타이머만	Important only
+지금 전원 계획: 전원 연결 {0} · 배터리 {1}	Current power plan: plugged in {0} · on battery {1}
+전원 계획을 읽지 못함	Couldn't read the power plan
+백업 값이 올바르지 않아 지웠습니다	The backup value was invalid and was removed
+관리자 권한 요청(UAC)이 취소되었습니다	The admin request (UAC) was cancelled
+값을 바꾸지 못했습니다 (지금 AC {0} · DC {1})	Couldn't change the value (now AC {0} · DC {1})
+절전 모드 해제 타이머	Wake timers
+전원 계획: 절전 모드 해제 타이머 허용	Power plan: allow wake timers
+울리는 동안 바꾼 음량	Volume changed while ringing
+실험실이 바꾼 시스템 값을 모두 되돌리고 실험 기능을 모두 껐습니다	Reverted every system value Labs changed and turned all experiments off
+실험실이 바꾼 시스템 값 보기 · 모두 되돌리기	Show system values Labs changed · revert all

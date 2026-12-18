@@ -92,6 +92,7 @@ class ListenService : Service() {
             "stop" -> {
                 val id = m.optString("id")
                 if (m.optBoolean("snooze") && id.startsWith("pa-") && Ringer.active?.id == id) PhoneAlarms.snooze(this, id, Ringer.active?.snooze ?: Store.snooze)   // 이 폰 알람을 다른 곳에서 '다시 알림'
+                if (!m.optBoolean("snooze") && Ringer.active?.id == id) Labs.afterDismiss(this, id)   // 🧪 다른 곳에서 끔 → 일어났는지 확인
                 Ringer.stop(this, id, reply = false); AlarmWatch.remoteStop(id, m.optBoolean("snooze"))
             }
             "next" -> Store.savePcNext(m.optLong("at"), m.optString("label"), m.optString("time"))

@@ -181,18 +181,66 @@ fun PcNextLine() {
 @Composable
 fun LabsCard() {
     val p = LocalPal.current
+    val ctx = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(2000); tick++ } }
+    @Suppress("UNUSED_EXPRESSION") tick
+    var warn by remember { mutableStateOf<String?>(null) }   // 경고를 띄울 실험 기능 키
+    var revert by remember { mutableStateOf(false) }
+    @Composable
+    fun LabRow(key: String, title: Int, desc: Int, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit = { Store.saveLab(key, it) }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(title), color = if (enabled) p.text else p.sub)
+                Text(stringResource(desc), fontSize = 12.sp, color = p.sub)
+            }
+            Switch(on, onChange, enabled = enabled)
+        }
+    }
     NowCard(stringResource(R.string.labs)) {
         Text("⚠ " + stringResource(R.string.labs_warn), fontSize = 13.sp, color = p.accent, fontWeight = FontWeight.Bold)
         listOf(Triple("lab.shake", R.string.lab_shake, R.string.lab_shake_desc) to Store.labShake,
             Triple("lab.flash", R.string.lab_flash, R.string.lab_flash_desc) to Store.labFlash,
             Triple("lab.bright", R.string.lab_bright, R.string.lab_bright_desc) to Store.labBright).forEach { (t, on) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(t.second), color = p.text)
-                    Text(stringResource(t.third), fontSize = 12.sp, color = p.sub)
-                }
-                Switch(on, { Store.saveLab(t.first, it) })
-            }
+            LabRow(t.first, t.second, t.third, on)
         }
+        LabRow(Labs.WAKE, R.string.lab_wake, R.string.lab_wake_desc, Store.labWake) { Store.saveLab(Labs.WAKE, it); if (!it) Labs.cancelWakeCheck(ctx) }
+
+        // ── 시스템 값을 바꾸는 것 (켤 때 경고 · 울리는 동안만 · 끝나면 되돌림) ──
+        HorizontalDivider(Modifier.padding(vertical = 6.dp))
+        Text("⚠ " + stringResource(R.string.labs_sys_warn), fontSize = 13.sp, color = p.accent, fontWeight = FontWeight.Bold)
+        LabRow(Labs.VOL, R.string.lab_vol, R.string.lab_vol_desc, Store.labVol) { if (it) warn = Labs.VOL else { Store.saveLab(Labs.VOL, false); Labs.restoreVolume(ctx, false) } }
+        Text(stringResource(R.string.lab_vol_now, Labs.volText(ctx)), fontSize = 12.sp, color = p.sub)
+        LabRow(Labs.DND, R.string.lab_dnd, R.string.lab_dnd_desc, Store.labDnd, enabled = Labs.dndSupported || Store.labDnd) {
+            if (it) warn = Labs.DND else { Store.saveLab(Labs.DND, false); Labs.restoreDnd(ctx, false) }
+        }
+        if (!Labs.dndSupported) Text(stringResource(R.string.lab_dnd_unsupported), fontSize = 12.sp, color = p.sub)
+        else if (Store.labDnd && !Labs.dndAccess(ctx)) {
+            Text(stringResource(R.string.lab_dnd_need), fontSize = 12.sp, color = p.accent)
+            NowButton(stringResource(R.string.lab_dnd_allow), primary = true) { openDndAccess(ctx) }
+        }
+        val left = Labs.pending(ctx)
+        Text(if (left.isEmpty()) stringResource(R.string.lab_pending_none) else left.joinToString("\n"), fontSize = 12.sp, color = p.sub)
+        NowButton(stringResource(R.string.lab_revert_all)) { revert = true }
     }
+
+    warn?.let { k ->
+        AlertDialog(onDismissRequest = { warn = null },
+            title = { Text(stringResource(R.string.lab_sys_title)) },
+            text = { Text(stringResource(if (k == Labs.VOL) R.string.lab_vol_warn else R.string.lab_dnd_warn), fontSize = 14.sp) },
+            confirmButton = { TextButton({
+                Store.saveLab(k, true); warn = null
+                if (k == Labs.DND && !Labs.dndAccess(ctx)) openDndAccess(ctx)
+            }) { Text(stringResource(R.string.lab_understood)) } },
+            dismissButton = { TextButton({ warn = null }) { Text(stringResource(R.string.cancel)) } })
+    }
+    if (revert) AlertDialog(onDismissRequest = { revert = false },
+        title = { Text(stringResource(R.string.lab_revert_all)) },
+        text = { Text(stringResource(R.string.lab_revert_q)) },
+        confirmButton = { TextButton({ Labs.revertAll(ctx); revert = false }) { Text(stringResource(R.string.lab_revert_all)) } },
+        dismissButton = { TextButton({ revert = false }) { Text(stringResource(R.string.cancel)) } })
+}
+
+private fun openDndAccess(ctx: android.content.Context) {
+    runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

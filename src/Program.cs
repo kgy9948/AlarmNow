@@ -24,11 +24,15 @@ namespace AlarmNow
                 NeedsAdmin = false, ExtraThemes = false, Cli = true,
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
+            // 🧪 실험실: 관리자 권한으로 다시 실행돼 전원 계획 값만 씀 · 제거할 때 바꾼 시스템 값 되돌리기
+            if (args.Length == 4 && args[0] == "--lab-powerwrite") return PowerWrite(args);
+            if (args.Length > 0 && args[0] == "--labs-revert") { string e = LabsSys.RevertAll(); if (e != null) Kit.Log("--labs-revert: " + e); return e == null ? 0 : 1; }
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             if (!Kit.SingleInstance()) return 0;
             StartHidden = args.Contains("--tray");
             Alarms.Load(); Link.Load();
+            try { LabsSys.Recover(); } catch (Exception ex) { Kit.Log("실험실 되돌리기 실패: " + ex.Message); }
             _alarmsStamp = Stamp();
             Alarms.Changed += () => { _alarmsStamp = Stamp(); Link.MarkNextDirty(); };   // 창에서 바꾼 것은 다시 읽지 않음
             Link.Changed += Link.MarkNextDirty;
@@ -52,6 +56,15 @@ namespace AlarmNow
             Link.ListenAll();
             Kit.RunGui(() => new MainForm());
             return 0;
+        }
+
+        /// <summary>--lab-powerwrite &lt;계획 GUID&gt; &lt;AC&gt; &lt;DC&gt; : '절전 모드 해제 타이머 허용' 값만 씀 (0 사용 안 함 · 1 사용 · 2 중요한 것만)</summary>
+        static int PowerWrite(string[] a)
+        {
+            if (!Guid.TryParse(a[1], out Guid s) || !uint.TryParse(a[2], out uint ac) || !uint.TryParse(a[3], out uint dc) || ac > 2 || dc > 2) return 2;
+            int e = WakePlan.WriteDirect(s, ac, dc);
+            Kit.Log($"--lab-powerwrite {s} AC {ac} DC {dc} → " + (e == 0 ? "OK" : "Win32 " + e));
+            return e == 0 ? 0 : 1;
         }
 
         static DateTime Stamp() { try { var f = Path.Combine(Kit.DataDir, "alarms.json"); return File.Exists(f) ? File.GetLastWriteTimeUtc(f) : default; } catch { return default; } }
@@ -108,6 +121,17 @@ namespace AlarmNow
                         foreach (var d in Link.Devices) Cli.Out($"{d.Id}  {(string.IsNullOrEmpty(d.Name) ? I18n.T("(연결 기다리는 중)") : d.Name)}  {(d.LastSeen == default ? "" : d.LastSeen.ToString("MM-dd HH:mm"))}");
                         if (Link.Devices.Count == 0) Cli.Out(I18n.T("연결한 기기가 없습니다"));
                         return 0;
+                    case "labs":
+                        if (a.Count > 0 && a[0].ToLowerInvariant() == "revert")
+                        {
+                            string le = LabsSys.RevertAll();
+                            if (le != null) { Cli.Err(le); return 1; }
+                            Cli.Out(I18n.T("실험실이 바꾼 시스템 값을 모두 되돌리고 실험 기능을 모두 껐습니다"));
+                            return 0;
+                        }
+                        Cli.Out(WakePlan.Status());
+                        Cli.Out(LabsSys.Pending() ?? I18n.T("실험실이 바꿔 둔 시스템 값이 없습니다"));
+                        return 0;
                     case "version": Cli.Out("AlarmNow " + Kit.Version); return 0;
                     case "help": case "-h": case "--help": case "/?": Help(); return 0;
                     default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
@@ -127,6 +151,7 @@ namespace AlarmNow
             Cli.Out("  skip [id] / unskip [id]   " + I18n.T("다음 한 번 건너뛰기 · 되돌리기 (id 없으면 가장 가까운 알람)"));
             Cli.Out("  remove <id>               " + I18n.T("알람 지우기"));
             Cli.Out("  devices                   " + I18n.T("연결한 기기"));
+            Cli.Out("  labs [revert]             " + I18n.T("실험실이 바꾼 시스템 값 보기 · 모두 되돌리기"));
             Cli.Out("  version");
         }
     }
