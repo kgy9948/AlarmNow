@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (2026-12-18) — 업데이트 확인 · Update check
+- 업데이트 확인이 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다 (3시간 이내 정보는 그대로 쓰고, 아니면 GitHub 에 물어봄).
+---
+- Update checks read the site's releases.json first, so they hit GitHub's rate limit (403) less often (data under 3 hours old is used as is, otherwise GitHub is asked).
+
 ## 1.3.0 — 2026-12-18
 - **🧪 실험실 2차** (모두 기본 꺼짐). 시스템 설정을 바꾸는 기능은 켤 때 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법을 보여 주는 경고를 띄우고 '이해했고 켭니다'를 눌러야 켜집니다. 바꾸기 전 값을 저장해 두었다가 끄면 정확히 되돌립니다.
 - ⚠ PC — **전원 계획에서 절전 모드 해제 타이머 허용**: 지금 전원 계획의 '절전 모드 해제 타이머 허용'(SUB_SLEEP / RTCWAKE)을 전원 연결 · 배터리 모두 '사용'으로 바꿔 '절전에서 깨워 울리기'가 실제로 PC 를 깨우게 합니다 (관리자 권한이 필요하면 그때만 물음).
