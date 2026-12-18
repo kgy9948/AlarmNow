@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 (2026-12-18) — 처음 설정 · First-run setup
+- **처음 설정 마법사 (PC)**: 처음 설치하고 켜면 6단계 안내가 뜹니다 — ① 모양(테마 자동 · 심플 라이트 · 심플 다크, 언어 자동 · 한국어 · English) ② 시작(Windows 로그인 때 알림 영역에서 시작, 업데이트 자동 확인 · 설치) ③ 알람(다시 알림 · 최대 울림 · 소리 · 음량 · 점점 크게 · 이 PC 에서 울리기) ④ 폰 · 기기 연결(기본 울릴 곳, 마치면 바로 연결 QR) ⑤ 실험실(기본 꺼짐, 시스템을 바꾸는 것은 원래의 경고 창을 그대로 거침) ⑥ 요약. '다음'을 눌러야 저장되고 '건너뛰기'는 그 단계를 바꾸지 않으며, 아무것도 고르지 않으면 지금 값 그대로입니다. 키보드: Enter 다음 · Alt+← 이전 · Esc 닫기.
+- **처음 설정 마법사 (폰)**: ① 모양(테마 · 앱 언어) ② 권한 — 알림 · 정확한 알람 · 잠금 화면 위 전체 화면 · 배터리 최적화 제외를 왜 필요한지와 함께 보여 주고 바로 허용 화면으로 ③ 알람(진동 · 소리 · 점점 크게 · 다시 알림) ④ PC 연결(QR · 코드 붙여넣기, 연결돼 있으면 함께 울리기 설정) ⑤ 실험실 ⑥ 요약. 처음 설치 때는 알림 권한을 마법사에서 설명과 함께 묻습니다.
+- 둘 다 설정 › **'처음 설정 다시'** 로 언제든 다시 열 수 있고, 이전 버전에서 업데이트한 경우에는 뜨지 않습니다 (한 번 열면 중간에 닫아도 다시 뜨지 않음).
+- 폰: Android 13 이상에서 이 앱만 다른 언어(한국어 · English)를 고를 수 있습니다.
+- 폰 앱도 1.4.0
+
+---
+- **First-run setup (PC)**: a fresh install opens a 6-step guide — ① Look (theme Auto / Simple light / Simple dark, language Auto / 한국어 / English) ② Startup (start in the notification area at Windows sign-in, automatic update check / install) ③ Alarms (snooze, max ring time, sound, volume, fade-in, ring on this PC) ④ Phone and devices (default ring target, show the pairing QR right after) ⑤ Labs (off by default; ones that change the system go through their usual warning) ⑥ Summary. Choices are saved with 'Next', 'Skip' leaves a step unchanged, and choosing nothing keeps the current values. Keyboard: Enter next, Alt+← back, Esc close.
+- **First-run setup (phone)**: ① Look (theme, app language) ② Permissions — notifications, exact alarms, full screen over the lock screen and battery-optimisation exemption, each with why it's needed and a button to the right system screen ③ Alarms (vibration, sound, fade-in, snooze) ④ PC connection (QR or paste code; ring-together options when connected) ⑤ Labs ⑥ Summary. On a fresh install the notification permission is asked in the guide, with an explanation.
+- Both can be reopened any time from Settings › **'Run setup again'**; it doesn't appear after updating from an earlier version (once opened, it won't come back even if closed midway).
+- Phone: on Android 13+ you can pick a language just for this app (Korean / English).
+- Phone app is 1.4.0 too
+
 ## 1.3.1 (2026-12-18) — 업데이트 확인 · Update check
 - 업데이트 확인이 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다 (3시간 이내 정보는 그대로 쓰고, 아니면 GitHub 에 물어봄).
 ---

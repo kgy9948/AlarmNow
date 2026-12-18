@@ -15,6 +15,7 @@ namespace AlarmNow
         public static MainForm Current;
         static NotifyIcon _tray;
         static bool _exit, _demo;
+        public static bool IsDemo => _demo;
         Alarm _editing;
 
         public MainForm() : base(980, 720)
@@ -74,7 +75,23 @@ namespace AlarmNow
             _tray.ContextMenuStrip = m;
             _tray.DoubleClick += (s, e) => ShowMain();
         }
-        static void ShowMain() { var f = Current; if (f == null) return; f.Show(); f.WindowState = FormWindowState.Normal; f.Activate(); }
+        static void ShowMain() { var f = Current; if (f == null) return; f.Show(); f.WindowState = FormWindowState.Normal; f.Activate(); f.MaybeSetup(); }
+
+        // ── 처음 설정 (새로 설치했을 때 한 번 · 테마 · 언어를 바꿔 창을 다시 만든 뒤 이어서) ──
+        void MaybeSetup()
+        {
+            if (DevShot.On || _demo || IsDisposed || !Visible) return;
+            if (Setup.ResumeStep < 0 && !Setup.Pending) return;
+            int step = Math.Max(0, Setup.ResumeStep);
+            BeginInvoke(new Action(() => { if (!IsDisposed && Visible) Setup.Run(this, step); }));
+        }
+        /// <summary>마법사에서 '지금 폰 연결하기'를 골랐을 때: 기기 탭에서 연결 QR</summary>
+        public void StartPairing()
+        {
+            if (_demo || IsDisposed) return;
+            if (_pairing == null || !Link.Devices.Contains(_pairing)) _pairing = Link.NewPairing();
+            ShowPage("devices");
+        }
 
         /// <summary>알림 영역 말풍선 (누르면 onClick)</summary>
         static Action _balloonClick;
@@ -102,6 +119,7 @@ namespace AlarmNow
         {
             base.OnShown(e);
             if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); }
+            else MaybeSetup();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -335,6 +353,12 @@ namespace AlarmNow
             Full(c, auto);
             Full(c, Sub("PC 가 꺼져 있거나 절전 중이면 PC 알람은 울리지 않습니다 (절전에서 깨어나면 10분 안에 지난 알람은 늦게라도 울림)."));
             f.Controls.Add(c);
+
+            var su = new TCard("처음 설정", "테마 · 시작 · 알람 · 폰 연결 · 실험실을 차례로 다시 고릅니다");
+            var again = new TButton("처음 설정 다시", BtnKind.Normal, "");
+            again.Click += (s, e) => { if (!_demo) Setup.Run(this); };
+            Full(su, again);
+            f.Controls.Add(su);
         }
 
         // ── 🧪 실험실 ──
@@ -345,67 +369,30 @@ namespace AlarmNow
             Full(warn, L.Color_(I18n.T("⚠ 실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요."), Color.FromArgb(0xE0, 0x8A, 0x00), true));
             f.Controls.Add(warn);
 
+            var defs = LabDefs();
             var c = new TCard("실험 기능");
-            void Lab(string name, string desc, Func<bool> get, Action<bool> set, string confirm = null)
-            {
-                var cb = new TCheck(name) { Checked = get() };
-                bool busy = false;
-                cb.CheckedChanged += (s, e) =>
-                {
-                    if (busy) return;
-                    if (cb.Checked && confirm != null && !Dialogs.Confirm(this, confirm, "켜기", "취소")) { busy = true; cb.Checked = false; busy = false; return; }
-                    if (!_demo) set(cb.Checked);
-                };
-                Full(c, L.Stack(cb, L.Text(desc, true, 760)));
-            }
-            Lab("🧪 절전에서 깨워 울리기", "PC 가 절전 중이어도 다음 알람 1분 전에 깨워 PC 에서도 울립니다 (Windows 대기 타이머). 노트북 덮개를 닫아 가방에 넣어 두면 깨어날 수 있으니 주의하세요.",
-                () => Labs.Wake, v => Labs.Wake = v,
-                "알람 시각마다 이 PC 를 절전에서 깨웁니다. 가방 속 노트북도 깨어날 수 있습니다. 전원 옵션의 '절전 모드 해제 타이머 허용'이 꺼져 있으면 동작하지 않습니다. 켤까요?");
-            Lab("🧪 끄려면 계산 문제 풀기", "PC 의 알람 창에서 '끄기' 전에 간단한 계산을 풀어야 합니다 (다시 알림은 그대로). 폰 · 다른 기기에서 끄면 그대로 꺼집니다.",
-                () => Labs.Math, v => Labs.Math = v);
-            Lab("🧪 알람 이름 읽어 주기", "PC 에서 울릴 때 시각과 알람 이름을 Windows 음성으로 읽어 줍니다 (30초마다). 한국어 음성이 없으면 다른 언어 음성으로 읽습니다.",
-                () => Labs.Speak, v => Labs.Speak = v);
-            Lab("🧪 10분 전 미리 알림", "알람 10분 전에 알림 영역에 말풍선을 띄웁니다. 말풍선을 누르면 이번 한 번만 건너뛸 수 있습니다.",
-                () => Labs.Remind, v => Labs.Remind = v);
-            if (Labs.Wake && Labs.WakeAt is DateTime w) Full(c, Sub(I18n.F("다음 깨우기: {0}", w.ToString("M/d HH:mm:ss"))));
-            Lab("🧪 알람 5분 전부터 절전 막기", "다음 알람 5분 전부터 울릴 때까지 PC 가 저절로 절전에 들어가지 않게 합니다 (PC 가 잠들면 PC 알람도, 폰 · 기기로 보내는 알람도 멈추므로). 덮개를 닫거나 직접 절전하는 것은 막지 않습니다. 시스템 설정은 바꾸지 않습니다.",
-                () => Labs.KeepAwake, v => Labs.KeepAwake = v);
-            if (Labs.KeepAwake && Labs.HoldingAwake) Full(c, Sub("지금 절전을 막는 중 (곧 알람)"));
-            f.Controls.Add(c);
-
-            // ── 시스템을 건드리는 실험 기능 (경고 · 백업 · 정확히 되돌리기) ──
             var sys = new TCard("시스템을 바꾸는 실험 기능");
             Full(sys, L.Color_(I18n.T("⚠ 아래 기능은 Windows 설정을 바꿉니다. 켜기 전에 원래 값을 저장해 두고, 끄거나 '모두 되돌리기'를 누르면 정확히 원래대로 되돌립니다. 앱을 제거할 때도 되돌립니다."), Color.FromArgb(0xE0, 0x8A, 0x00), true));
-            void SysLab(string name, string desc, Func<bool> get, Func<bool, string> set, string warn, string status = null)
+            foreach (var d in defs)
             {
-                var cb = new TCheck(name) { Checked = get() };
+                var dd = d;
+                var cb = new TCheck(d.Name) { Checked = d.Get() };
                 bool busy = false;
                 cb.CheckedChanged += (s, e) =>
                 {
                     if (busy || _demo) return;
                     void Undo() { busy = true; cb.Checked = !cb.Checked; busy = false; }
-                    if (cb.Checked && !Dialogs.Confirm(this, warn, "이해했고 켭니다", "취소", true, "시스템 설정을 바꿉니다")) { Undo(); return; }
-                    string err = set(cb.Checked);
+                    if (cb.Checked && !AskLabOn(this, dd)) { Undo(); return; }
+                    string err = dd.Set(cb.Checked);
                     if (err != null) { Undo(); Dialogs.Error(this, err); }
-                    RefreshPage();
+                    if (dd.Sys) RefreshPage();
                 };
-                var st = L.Stack(cb, L.Text(desc, true, 760));
+                var st = L.Stack(cb, L.Text(d.Desc, true, 760));
+                string status = d.Status?.Invoke();
                 if (status != null) st.Controls.Add(L.Text(status, true, 760));
-                Full(sys, st);
+                Full(d.Sys ? sys : c, st);
             }
-            SysLab("🧪 전원 계획에서 절전 모드 해제 타이머 허용", "'절전에서 깨워 울리기'가 실제로 PC 를 깨울 수 있게, 지금 전원 계획의 '절전 모드 해제 타이머 허용'을 전원 연결 · 배터리 모두 '사용'으로 바꿉니다. 관리자 권한을 물을 수 있습니다.",
-                () => WakePlan.On || WakePlan.HasBackup, v => v ? WakePlan.Enable() : WakePlan.Restore(),
-                "이 기능은 Windows 전원 계획 설정을 바꿉니다.\n\n"
-                + "바꾸는 값 (지금 쓰는 전원 계획):\n절전 › 절전 모드 해제 타이머 허용 (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)\n전원 연결(AC) = 1 (사용), 배터리(DC) = 1 (사용)\n\n"
-                + "생길 수 있는 문제: 이 앱뿐 아니라 다른 앱 · Windows 업데이트 등이 예약한 시각에도 PC 가 절전에서 깨어납니다. 가방 속 노트북이 깨어나 배터리가 닳거나 뜨거워질 수 있습니다.\n\n"
-                + "되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: alarmnow labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.",
-                WakePlan.Status());
-            SysLab("🧪 울릴 때 음소거 해제 · 음량 50 % 보장", "PC 에서 울릴 때 Windows 가 음소거이거나 음량이 50 % 보다 작으면, 울리는 동안만 음소거를 풀고 50 % 로 올립니다. 알람이 끝나면 원래대로 되돌립니다.",
-                () => VolumeGuard.On, v => { Kit.Set(VolumeGuard.Key, v); if (!v) VolumeGuard.RestoreNow(false); return null; },
-                "이 기능은 Windows 소리 설정을 잠깐 바꿉니다.\n\n"
-                + "바꾸는 값 (기본 출력 장치, 알람이 울리는 동안만):\n마스터 음소거 = 끔, 마스터 음량 = 50 % (원래 더 크면 그대로)\n\n"
-                + "생길 수 있는 문제: 회의 · 도서관 등 조용히 해 둔 곳에서도 PC 알람이 소리 내어 울립니다. 알람이 울리는 동안에는 다른 앱 소리도 같이 커집니다.\n\n"
-                + "되돌리는 법: 알람이 끝나면 저절로 원래 음소거 · 음량으로 되돌립니다 (울리는 동안 직접 바꿨으면 그 값을 둠). 앱이 갑자기 꺼져도 다음에 켤 때 되돌리고, 이 칸을 끄거나 실험실 › 모두 되돌리기로도 되돌립니다.");
+            f.Controls.Add(c);
             f.Controls.Add(sys);
 
             var rv = new TCard("되돌리기");
@@ -424,8 +411,58 @@ namespace AlarmNow
             f.Controls.Add(rv);
         }
 
+        /// <summary>실험 기능 하나 (실험실 탭과 처음 설정이 같이 씀 → 경고 · 확인 문구가 같음)</summary>
+        public sealed class LabDef
+        {
+            public string Name, Desc, Confirm, Warn;
+            public bool Sys;
+            public Func<bool> Get;
+            /// <summary>켜기 · 끄기 (실패하면 오류 문구)</summary>
+            public Func<bool, string> Set;
+            public Func<string> Status;
+        }
+
+        public static List<LabDef> LabDefs() => new List<LabDef>
+        {
+            new LabDef { Name = "🧪 절전에서 깨워 울리기", Desc = "PC 가 절전 중이어도 다음 알람 1분 전에 깨워 PC 에서도 울립니다 (Windows 대기 타이머). 노트북 덮개를 닫아 가방에 넣어 두면 깨어날 수 있으니 주의하세요.",
+                Get = () => Labs.Wake, Set = v => { Labs.Wake = v; return null; },
+                Confirm = "알람 시각마다 이 PC 를 절전에서 깨웁니다. 가방 속 노트북도 깨어날 수 있습니다. 전원 옵션의 '절전 모드 해제 타이머 허용'이 꺼져 있으면 동작하지 않습니다. 켤까요?",
+                Status = () => Labs.Wake && Labs.WakeAt is DateTime w ? I18n.F("다음 깨우기: {0}", w.ToString("M/d HH:mm:ss")) : null },
+            new LabDef { Name = "🧪 끄려면 계산 문제 풀기", Desc = "PC 의 알람 창에서 '끄기' 전에 간단한 계산을 풀어야 합니다 (다시 알림은 그대로). 폰 · 다른 기기에서 끄면 그대로 꺼집니다.",
+                Get = () => Labs.Math, Set = v => { Labs.Math = v; return null; } },
+            new LabDef { Name = "🧪 알람 이름 읽어 주기", Desc = "PC 에서 울릴 때 시각과 알람 이름을 Windows 음성으로 읽어 줍니다 (30초마다). 한국어 음성이 없으면 다른 언어 음성으로 읽습니다.",
+                Get = () => Labs.Speak, Set = v => { Labs.Speak = v; return null; } },
+            new LabDef { Name = "🧪 10분 전 미리 알림", Desc = "알람 10분 전에 알림 영역에 말풍선을 띄웁니다. 말풍선을 누르면 이번 한 번만 건너뛸 수 있습니다.",
+                Get = () => Labs.Remind, Set = v => { Labs.Remind = v; return null; } },
+            new LabDef { Name = "🧪 알람 5분 전부터 절전 막기", Desc = "다음 알람 5분 전부터 울릴 때까지 PC 가 저절로 절전에 들어가지 않게 합니다 (PC 가 잠들면 PC 알람도, 폰 · 기기로 보내는 알람도 멈추므로). 덮개를 닫거나 직접 절전하는 것은 막지 않습니다. 시스템 설정은 바꾸지 않습니다.",
+                Get = () => Labs.KeepAwake, Set = v => { Labs.KeepAwake = v; return null; },
+                Status = () => Labs.KeepAwake && Labs.HoldingAwake ? I18n.T("지금 절전을 막는 중 (곧 알람)") : null },
+            // ── 시스템을 건드리는 것 (경고 · 백업 · 정확히 되돌리기) ──
+            new LabDef { Sys = true, Name = "🧪 전원 계획에서 절전 모드 해제 타이머 허용", Desc = "'절전에서 깨워 울리기'가 실제로 PC 를 깨울 수 있게, 지금 전원 계획의 '절전 모드 해제 타이머 허용'을 전원 연결 · 배터리 모두 '사용'으로 바꿉니다. 관리자 권한을 물을 수 있습니다.",
+                Get = () => WakePlan.On || WakePlan.HasBackup, Set = v => v ? WakePlan.Enable() : WakePlan.Restore(),
+                Warn = "이 기능은 Windows 전원 계획 설정을 바꿉니다.\n\n"
+                    + "바꾸는 값 (지금 쓰는 전원 계획):\n절전 › 절전 모드 해제 타이머 허용 (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)\n전원 연결(AC) = 1 (사용), 배터리(DC) = 1 (사용)\n\n"
+                    + "생길 수 있는 문제: 이 앱뿐 아니라 다른 앱 · Windows 업데이트 등이 예약한 시각에도 PC 가 절전에서 깨어납니다. 가방 속 노트북이 깨어나 배터리가 닳거나 뜨거워질 수 있습니다.\n\n"
+                    + "되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: alarmnow labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.",
+                Status = WakePlan.Status },
+            new LabDef { Sys = true, Name = "🧪 울릴 때 음소거 해제 · 음량 50 % 보장", Desc = "PC 에서 울릴 때 Windows 가 음소거이거나 음량이 50 % 보다 작으면, 울리는 동안만 음소거를 풀고 50 % 로 올립니다. 알람이 끝나면 원래대로 되돌립니다.",
+                Get = () => VolumeGuard.On, Set = v => { Kit.Set(VolumeGuard.Key, v); if (!v) VolumeGuard.RestoreNow(false); return null; },
+                Warn = "이 기능은 Windows 소리 설정을 잠깐 바꿉니다.\n\n"
+                    + "바꾸는 값 (기본 출력 장치, 알람이 울리는 동안만):\n마스터 음소거 = 끔, 마스터 음량 = 50 % (원래 더 크면 그대로)\n\n"
+                    + "생길 수 있는 문제: 회의 · 도서관 등 조용히 해 둔 곳에서도 PC 알람이 소리 내어 울립니다. 알람이 울리는 동안에는 다른 앱 소리도 같이 커집니다.\n\n"
+                    + "되돌리는 법: 알람이 끝나면 저절로 원래 음소거 · 음량으로 되돌립니다 (울리는 동안 직접 바꿨으면 그 값을 둠). 앱이 갑자기 꺼져도 다음에 켤 때 되돌리고, 이 칸을 끄거나 실험실 › 모두 되돌리기로도 되돌립니다." },
+        };
+
+        /// <summary>실험 기능을 켜기 전 확인 (시스템을 바꾸는 것은 원래의 경고 창 그대로)</summary>
+        public static bool AskLabOn(IWin32Window owner, LabDef d)
+        {
+            if (d.Sys) return Dialogs.Confirm(owner, d.Warn, "이해했고 켭니다", "취소", true, "시스템 설정을 바꿉니다");
+            if (d.Confirm != null) return Dialogs.Confirm(owner, d.Confirm, "켜기", "취소");
+            return true;
+        }
+
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        static bool AutoRun
+        public static bool AutoRun
         {
             get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k?.GetValue("AlarmNow") != null; } catch { return false; } }
             set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) { if (value) k.SetValue("AlarmNow", "\"" + Kit.ExePath + "\" --tray"); else k.DeleteValue("AlarmNow", false); } } catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); } }

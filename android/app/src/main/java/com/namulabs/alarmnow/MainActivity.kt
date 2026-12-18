@@ -41,7 +41,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleLink(intent)
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+        Store.checkSetup(this)
+        // 처음 설정 마법사가 뜨면 거기서 설명과 함께 묻는다
+        if (!Store.showSetup && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         ListenService.start(this)
         setContent {
@@ -53,7 +55,7 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(0xE6FFFFFF.toInt(), 0x801B1B1B.toInt()) { dark })
                 onDispose {}
             }
-            NowTheme(dark) { Screen(this) }
+            NowTheme(dark) { if (Store.showSetup) SetupWizard(this) { Store.showSetup = false } else Screen(this) }
         }
     }
 
@@ -62,6 +64,20 @@ class MainActivity : ComponentActivity() {
     private fun handleLink(i: Intent?) {
         val d = i?.data ?: return
         if (d.scheme == "alarmnow") pairWith(d.toString())
+    }
+
+    /** PC 의 연결 QR 찍기 (Google 코드 스캐너, 카메라 권한 없이) */
+    fun scanQr() {
+        val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        GmsBarcodeScanning.getClient(this, opts).startScan()
+            .addOnSuccessListener { b -> b.rawValue?.let { pairWith(it) } }
+            .addOnFailureListener { Toast.makeText(this, "QR 스캐너를 열지 못했습니다. '코드 붙여넣기'를 쓰세요. (${it.message})", Toast.LENGTH_LONG).show() }
+    }
+
+    /** PC 창의 '코드 복사'로 복사한 연결 코드 붙여넣기 */
+    fun pasteCode() {
+        val clip = getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()
+        if (clip.isNullOrBlank()) Toast.makeText(this, "클립보드가 비어 있습니다. PC 창에서 '코드 복사'를 누르세요.", Toast.LENGTH_LONG).show() else pairWith(clip)
     }
 
     fun pairWith(code: String) {
@@ -84,16 +100,8 @@ private fun Screen(act: MainActivity) {
         if (!Store.paired) {
             NowCard("PC 연결", "PC 의 AlarmNow › 기기 › '새 기기 연결 (QR)' 을 누르고 그 QR 을 찍으세요.") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NowButton("QR 찍기", primary = true) {
-                        val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-                        GmsBarcodeScanning.getClient(act, opts).startScan()
-                            .addOnSuccessListener { b -> b.rawValue?.let { act.pairWith(it) } }
-                            .addOnFailureListener { Toast.makeText(act, "QR 스캐너를 열지 못했습니다. '코드 붙여넣기'를 쓰세요. (${it.message})", Toast.LENGTH_LONG).show() }
-                    }
-                    NowButton("코드 붙여넣기") {
-                        val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()
-                        if (clip.isNullOrBlank()) Toast.makeText(ctx, "클립보드가 비어 있습니다. PC 창에서 '코드 복사'를 누르세요.", Toast.LENGTH_LONG).show() else act.pairWith(clip)
-                    }
+                    NowButton("QR 찍기", primary = true) { act.scanQr() }
+                    NowButton("코드 붙여넣기") { act.pasteCode() }
                 }
             }
         } else {
@@ -136,6 +144,7 @@ private fun Screen(act: MainActivity) {
             }
             SoundSettings()
             Text("알람은 휴대폰의 알람 음량으로 울립니다 (무음 모드에서도 울림).", fontSize = 13.sp, color = p.sub)
+            NowButton(androidx.compose.ui.res.stringResource(R.string.setup_again)) { Store.showSetup = true }
         }
         LabsCard()
         NowCard("문의 · 후원") {
@@ -151,7 +160,7 @@ private fun Screen(act: MainActivity) {
 
 /** 함께 울리기: 다른 기기 알람을 여기서 울릴지 · 이 폰 알람을 다른 기기에 알릴지 */
 @Composable
-private fun ShareCard() {
+fun ShareCard() {
     val p = LocalPal.current
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }

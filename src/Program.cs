@@ -27,10 +27,12 @@ namespace AlarmNow
             // 🧪 실험실: 관리자 권한으로 다시 실행돼 전원 계획 값만 씀 · 제거할 때 바꾼 시스템 값 되돌리기
             if (args.Length == 4 && args[0] == "--lab-powerwrite") return PowerWrite(args);
             if (args.Length > 0 && args[0] == "--labs-revert") { string e = LabsSys.RevertAll(); if (e != null) Kit.Log("--labs-revert: " + e); return e == null ? 0 : 1; }
+            if (args.Length >= 2 && args[0] == "--shot-setup") { Setup.Shots(args); return 0; }
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
             if (!Kit.SingleInstance()) return 0;
             StartHidden = args.Contains("--tray");
+            try { Setup.Detect(); } catch (Exception ex) { Kit.Log("처음 설정 확인 실패: " + ex.Message); }
             Alarms.Load(); Link.Load();
             try { LabsSys.Recover(); } catch (Exception ex) { Kit.Log("실험실 되돌리기 실패: " + ex.Message); }
             _alarmsStamp = Stamp();

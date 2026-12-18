@@ -5,6 +5,7 @@
 🌐 https://kgy9948.github.io/AlarmNow/ · ⬇ [릴리스](https://github.com/kgy9948/AlarmNow/releases/latest)
 
 ## 기능
+- 처음 설정 마법사 (PC · 폰): 모양 · 시작(폰은 알람에 필요한 권한과 그 이유) · 알람 옵션 · 폰/PC 연결 · 실험실 · 요약. 모든 단계 건너뛰기 가능, 설정 › '처음 설정 다시'로 언제든 다시
 - PC 알람: 시각 · 요일 반복(매일 · 평일 · 주말 · 직접) · 이름. 창을 닫아도 알림 영역에서 지키고, 로그인하면 자동으로 시작
 - 폰 앱(Android 8+): 잠금 화면 위 전체 화면 알람, 알람 음량으로 울림(무음 모드에서도), 진동, 끄기 · 다시 알림
 - 워치: 폰과 이어진 Wear OS · Galaxy Watch 로 알람 알림이 넘어가 진동하고, 워치에서 끌 수 있음
@@ -50,4 +51,4 @@ alarmnow devices
 - Android: `cd android && gradlew assembleRelease` (배포 키는 `android/signing/` — 저장소에 넣지 않음)
 
 ## English
-AlarmNow rings alarms set on your PC on your phone, its paired watch and other devices at the same moment — and when your phone's clock app rings, the PC and other devices ring too. Pick one device, a few, or all; any device can stay quiet. Dismiss or snooze anywhere and everything stops. Each device pairs by QR code with its own key; messages are encrypted (AES-256 + HMAC-SHA256) so the relay (ntfy) only sees ciphertext. MIT License.
+AlarmNow rings alarms set on your PC on your phone, its paired watch and other devices at the same moment — and when your phone's clock app rings, the PC and other devices ring too. Pick one device, a few, or all; any device can stay quiet. Dismiss or snooze anywhere and everything stops. Each device pairs by QR code with its own key; messages are encrypted (AES-256 + HMAC-SHA256) so the relay (ntfy) only sees ciphertext. A first-run setup guide (PC and phone; on the phone it explains and asks for the permissions alarms need) can be reopened any time from Settings › 'Run setup again'. MIT License.

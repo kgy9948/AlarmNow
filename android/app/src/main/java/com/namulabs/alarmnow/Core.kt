@@ -139,6 +139,19 @@ object Store {
         p.edit().putBoolean(key, v).apply()
     }
 
+    /** 처음 설정 마법사를 보여 줄지 (화면 상태) */
+    var showSetup by mutableStateOf(false)
+    /** 앱 시작: 새로 설치했으면 마법사를 띄우고, 이전 버전에서 업데이트했으면 본 것으로 (업데이트 뒤 다시 뜨지 않게) */
+    fun checkSetup(ctx: Context) {
+        if (p.contains("setup.done")) { if (!p.getBoolean("setup.done", false)) showSetup = true; return }
+        val updated = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).let { it.lastUpdateTime > it.firstInstallTime + 1000 } }.getOrDefault(false)
+        val old = updated || paired || p.contains("theme")
+        p.edit().putBoolean("setup.done", old).apply()
+        if (!old) showSetup = true
+    }
+    /** 마법사를 열었음 (중간에 닫아도 본 것으로) */
+    fun setupSeen() { p.edit().putBoolean("setup.done", true).apply() }
+
     fun saveTheme(t: String) { theme = t; p.edit().putString("theme", t).apply() }
     fun saveVibrate(v: Boolean) { vibrate = v; p.edit().putBoolean("vibrate", v).apply() }
     fun saveRingHere(v: Boolean) { ringHere = v; p.edit().putBoolean("ringHere", v).apply() }
