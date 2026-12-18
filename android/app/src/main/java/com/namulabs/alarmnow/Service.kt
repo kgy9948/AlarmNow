@@ -89,7 +89,12 @@ class ListenService : Service() {
         val age = System.currentTimeMillis() / 1000 - m.optLong("ts", 0)
         when (m.optString("t")) {
             "ring" -> if (age < 120 && Store.ringHere) Ringer.start(this, m.optString("id"), m.optString("label"), m.optString("time"), m.optInt("max", 600), m.optInt("snooze", 5), m.optString("from").ifBlank { Store.pcName })
-            "stop" -> { Ringer.stop(this, m.optString("id"), reply = false); AlarmWatch.remoteStop(m.optString("id"), m.optBoolean("snooze")) }
+            "stop" -> {
+                val id = m.optString("id")
+                if (m.optBoolean("snooze") && id.startsWith("pa-") && Ringer.active?.id == id) PhoneAlarms.snooze(this, id, Ringer.active?.snooze ?: Store.snooze)   // 이 폰 알람을 다른 곳에서 '다시 알림'
+                Ringer.stop(this, id, reply = false); AlarmWatch.remoteStop(id, m.optBoolean("snooze"))
+            }
+            "next" -> Store.savePcNext(m.optLong("at"), m.optString("label"), m.optString("time"))
             "unpair" -> { Store.unpair(); stopSelf() }
         }
     }
@@ -111,5 +116,5 @@ class ListenService : Service() {
 }
 
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) { ListenService.start(ctx) }
+    override fun onReceive(ctx: Context, intent: Intent) { PhoneAlarms.schedule(ctx); ListenService.start(ctx) }
 }

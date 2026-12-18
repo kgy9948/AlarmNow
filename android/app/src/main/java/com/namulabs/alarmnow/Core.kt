@@ -30,7 +30,9 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Store.init(this)
+        PhoneAlarms.init(this)
         Ringer.channels(this)
+        PhoneAlarms.schedule(this)
     }
 }
 
@@ -85,6 +87,21 @@ object Store {
     var connected by mutableStateOf(false)
     /** 마지막으로 받은 알람 (화면에 표시) */
     var last by mutableStateOf("")
+    /** 알람 소리 uri ("" = 폰의 기본 알람 소리) */
+    var sound by mutableStateOf("")
+    /** 점점 커지는 소리 (초, 0 = 끔) */
+    var fade by mutableStateOf(0)
+    /** 이 폰 알람의 다시 알림 (분) · 최대 울림 (분) */
+    var snooze by mutableStateOf(5)
+    var ringMax by mutableStateOf(10)
+    /** PC 가 알려 준 '이 폰에서 울릴 PC 다음 알람' (초, 0 = 없음) */
+    var pcNextAt by mutableStateOf(0L)
+    var pcNextLabel by mutableStateOf("")
+    var pcNextTime by mutableStateOf("")
+    /** 🧪 실험실 (기본 꺼짐) */
+    var labShake by mutableStateOf(false)
+    var labFlash by mutableStateOf(false)
+    var labBright by mutableStateOf(false)
 
     val paired get() = down.isNotEmpty() && key != null
     val key: ByteArray? get() = p.getString("key", null)?.let { runCatching { Crypto.b64(it) }.getOrNull() }
@@ -99,6 +116,21 @@ object Store {
         pcName = p.getString("pc", "") ?: ""; theme = p.getString("theme", "system") ?: "system"
         vibrate = p.getBoolean("vibrate", true); last = p.getString("last", "") ?: ""
         ringHere = p.getBoolean("ringHere", true); share = p.getBoolean("share", true)
+        sound = p.getString("sound", "") ?: ""; fade = p.getInt("fade", 0); snooze = p.getInt("snoozeMin", 5); ringMax = p.getInt("ringMax", 10)
+        pcNextAt = p.getLong("pcNextAt", 0); pcNextLabel = p.getString("pcNextLabel", "") ?: ""; pcNextTime = p.getString("pcNextTime", "") ?: ""
+        labShake = p.getBoolean("lab.shake", false); labFlash = p.getBoolean("lab.flash", false); labBright = p.getBoolean("lab.bright", false)
+    }
+
+    fun saveSound(v: String) { sound = v; p.edit().putString("sound", v).apply() }
+    fun saveFade(v: Int) { fade = v; p.edit().putInt("fade", v).apply() }
+    fun saveSnooze(v: Int) { snooze = v; p.edit().putInt("snoozeMin", v).apply() }
+    fun savePcNext(at: Long, label: String, time: String) {
+        pcNextAt = at; pcNextLabel = label; pcNextTime = time
+        p.edit().putLong("pcNextAt", at).putString("pcNextLabel", label).putString("pcNextTime", time).apply()
+    }
+    fun saveLab(key: String, v: Boolean) {
+        when (key) { "lab.shake" -> labShake = v; "lab.flash" -> labFlash = v; "lab.bright" -> labBright = v }
+        p.edit().putBoolean(key, v).apply()
     }
 
     fun saveTheme(t: String) { theme = t; p.edit().putString("theme", t).apply() }
@@ -125,8 +157,8 @@ object Store {
     }
 
     fun unpair() {
-        p.edit().remove("server").remove("down").remove("up").remove("key").remove("pc").remove("lastId").apply()
-        server = ""; down = ""; up = ""; pcName = ""
+        p.edit().remove("server").remove("down").remove("up").remove("key").remove("pc").remove("lastId").remove("pcNextAt").apply()
+        server = ""; down = ""; up = ""; pcName = ""; pcNextAt = 0
     }
 }
 

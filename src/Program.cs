@@ -30,7 +30,8 @@ namespace AlarmNow
             StartHidden = args.Contains("--tray");
             Alarms.Load(); Link.Load();
             _alarmsStamp = Stamp();
-            Alarms.Changed += () => _alarmsStamp = Stamp();   // 창에서 바꾼 것은 다시 읽지 않음
+            Alarms.Changed += () => { _alarmsStamp = Stamp(); Link.MarkNextDirty(); };   // 창에서 바꾼 것은 다시 읽지 않음
+            Link.Changed += Link.MarkNextDirty;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);   // 이 둘은 아래에서 컨트롤(_ui)을 먼저 만들기 때문에 여기서 (안 하면 시작하자마자 멈춤)
@@ -45,6 +46,7 @@ namespace AlarmNow
                 var st = Stamp(); if (st != _alarmsStamp) { _alarmsStamp = st; Alarms.Load(); MainForm.Current?.RefreshIf("alarms"); }
                 Alarms.Tick();
                 _alarmsStamp = Stamp();
+                try { Link.SyncNext(); Labs.Tick(); } catch (Exception ex) { Kit.Log("배경 작업 실패: " + ex.Message); }
             };
             _clock.Start();
             Link.ListenAll();
@@ -83,6 +85,20 @@ namespace AlarmNow
                         Alarms.All.Add(al); Alarms.Save();
                         Cli.Out(I18n.F("추가함: {0} {1} ({2})", al.TimeText, al.Label, al.DaysText) + "  id=" + al.Id);
                         return 0;
+                    case "in":
+                        if (a.Count == 0 || !int.TryParse(a[0], out int mins) || mins < 1 || mins > 24 * 60) { Cli.Err(I18n.T("분을 주세요: alarmnow in 10 [이름]")); return 2; }
+                        var ti = Alarms.In(mins * 60, a.Count > 1 ? string.Join(" ", a.Skip(1)) : I18n.F("타이머 {0}분", mins));
+                        Alarms.All.Add(ti); Alarms.Save();
+                        Cli.Out(I18n.F("{0} 에 울립니다: {1}", ti.At.Value.ToString("HH:mm:ss"), ti.Label) + "  id=" + ti.Id);
+                        return 0;
+                    case "skip":
+                    case "unskip":
+                        var sk = a.Count == 0 ? Alarms.Upcoming(DateTime.Now)?.alarm : Alarms.All.FirstOrDefault(x => x.Id == a[0]);
+                        if (sk == null) { Cli.Err(I18n.T("그 id 의 알람이 없습니다")); return 1; }
+                        sk.SkipNext(cmd == "skip"); Alarms.Save();
+                        var nx = sk.Next(DateTime.Now);
+                        Cli.Out((cmd == "skip" ? I18n.T("건너뜀") : I18n.T("되돌림")) + $": {sk.TimeText} {sk.Label}  → " + (nx == null ? I18n.T("예정 없음") : I18n.F("다음 {0}", nx.Value.ToString("yyyy-MM-dd HH:mm"))));
+                        return 0;
                     case "remove":
                         if (a.Count == 0) { Cli.Err("alarmnow remove <id>"); return 2; }
                         int r = Alarms.All.RemoveAll(x => x.Id == a[0]); Alarms.Save();
@@ -107,6 +123,8 @@ namespace AlarmNow
             Cli.Out("  list                      " + I18n.T("알람 목록"));
             Cli.Out("  next                      " + I18n.T("다음 알람"));
             Cli.Out("  add HH:MM [" + I18n.T("이름") + "] [--days 12345]   " + I18n.T("알람 추가 (요일 1=월 … 7=일, 없으면 한 번)"));
+            Cli.Out("  in <" + I18n.T("분") + "> [" + I18n.T("이름") + "]          " + I18n.T("빠른 알람 (지금부터 N분 뒤 한 번)"));
+            Cli.Out("  skip [id] / unskip [id]   " + I18n.T("다음 한 번 건너뛰기 · 되돌리기 (id 없으면 가장 가까운 알람)"));
             Cli.Out("  remove <id>               " + I18n.T("알람 지우기"));
             Cli.Out("  devices                   " + I18n.T("연결한 기기"));
             Cli.Out("  version");

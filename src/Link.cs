@@ -148,6 +148,38 @@ namespace AlarmNow
             catch (Exception ex) { Kit.Log($"보내기 실패 ({d.Name}): {ex.Message}"); return false; }
         }
 
+        // ── 다음 알람을 기기에 알려 주기 (폰 앱이 'PC 다음 알람' 으로 보여 줌). 바뀔 때만 보냄 ──
+        static readonly Dictionary<string, string> SentNext = new Dictionary<string, string>();
+        static volatile bool _nextDirty = true;
+        static DateTime _nextCheck;
+        public static void MarkNextDirty() => _nextDirty = true;
+
+        /// <summary>UI 스레드 시계에서 부름 (바뀐 것이 없으면 30초마다만 확인)</summary>
+        public static void SyncNext()
+        {
+            var now = DateTime.Now;
+            if (!_nextDirty && (now - _nextCheck).TotalSeconds < 30 && now >= _nextCheck) return;
+            _nextDirty = false; _nextCheck = now;
+            foreach (var d in Devices.Where(x => !string.IsNullOrEmpty(x.Name)).ToList())
+            {
+                Alarm best = null; DateTime bestAt = default; int count = 0;
+                foreach (var a in Alarms.All)
+                {
+                    var n = a.Next(now);
+                    if (n == null || !Ringer.TargetsOf(a).Contains(d.Id)) continue;
+                    count++;
+                    if (best == null || n.Value < bestAt) { best = a; bestAt = n.Value; }
+                }
+                string sig = best == null ? "none|" + count : best.Id + "@" + Alarm.Key(bestAt) + "|" + best.Label + "|" + count;
+                lock (SentNext) { if (SentNext.TryGetValue(d.Id, out var old) && old == sig) continue; SentNext[d.Id] = sig; }
+                _ = Send(d, new Dictionary<string, object>
+                {
+                    ["t"] = "next", ["at"] = best == null ? 0.0 : (double)new DateTimeOffset(bestAt).ToUnixTimeSeconds(),
+                    ["label"] = best?.Label ?? "", ["time"] = best == null ? "" : bestAt.ToString("HH:mm"), ["n"] = (double)count
+                });
+            }
+        }
+
         // ── 듣기 (기기 → PC): 기기마다 ntfy JSON 스트림 하나 ──
         static readonly Dictionary<string, CancellationTokenSource> Listeners = new Dictionary<string, CancellationTokenSource>();
         public static void ListenAll() { foreach (var d in Devices.ToList()) Listen(d); }
@@ -207,6 +239,7 @@ namespace AlarmNow
             d.LastSeen = DateTime.Now;
             if (t == "hello")
             {
+                lock (SentNext) SentNext.Remove(d.Id);   // 새로 연결한 폰에도 다음 알람을 알려 줌
                 d.Name = MiniJson.Str(o, "name") ?? "Phone";
                 Kit.Log("기기 연결됨: " + d.Name);
                 Save();

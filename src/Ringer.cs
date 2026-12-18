@@ -23,6 +23,10 @@ namespace AlarmNow
         public static int SnoozeMinutes { get => (int)Kit.GetNum("snooze", 5); set => Kit.Set("snooze", value); }
         public static int MaxMinutes { get => (int)Kit.GetNum("ring.max", 10); set => Kit.Set("ring.max", value); }
         public static string Sound { get => Kit.Get("sound", ""); set => Kit.Set("sound", value); }
+        /// <summary>PC 알람 음량 (이 앱만, 0~100 %)</summary>
+        public static int Volume { get => (int)Kit.GetNum("volume", 100); set => Kit.Set("volume", value); }
+        /// <summary>점점 커지는 소리: 이 초 동안 작게 시작해 커짐 (0 = 끔)</summary>
+        public static int FadeSeconds { get => (int)Kit.GetNum("ring.fade", 0); set => Kit.Set("ring.fade", value); }
         /// <summary>이 PC 에서는 울리지 않음 (기기들만)</summary>
         public static bool PcMute { get => Kit.GetBool("pc.mute", false); set => Kit.Set("pc.mute", value); }
 
@@ -94,6 +98,7 @@ namespace AlarmNow
             var msg = new Dictionary<string, object> { ["t"] = "ring", ["id"] = s.Id, ["label"] = a.Label ?? "", ["time"] = time, ["from"] = from, ["max"] = (double)(MaxMinutes * 60), ["snooze"] = (double)SnoozeMinutes };
             foreach (var d in s.Devices) _ = Link.Send(d, new Dictionary<string, object>(msg));
             if (onPc) { s.Form = new RingForm(a, () => End(false, null), () => End(true, null), origin?.Name); s.Form.Show(); }
+            Labs.RingStarted(onPc);
             s.Stop = new Timer { Interval = Math.Max(1, MaxMinutes) * 60000 };
             s.Stop.Tick += (o, e) => { Kit.Log("알람이 " + MaxMinutes + "분 동안 꺼지지 않아 멈춤"); End(false, null); };
             s.Stop.Start();
@@ -107,6 +112,7 @@ namespace AlarmNow
             var s = _cur; if (s == null) return;
             _cur = null;
             s.Stop?.Dispose();
+            Labs.RingEnded();
             try { s.Form?.CloseQuiet(); } catch { }
             var stopTo = s.Devices.ToList(); if (s.Origin != null && by != s.Origin.Name) stopTo.Add(s.Origin);   // 폰 시계 앱 알람도 끄기 (또는 다시 알림)
             foreach (var d in stopTo) _ = Link.Send(d, new Dictionary<string, object> { ["t"] = "stop", ["id"] = s.Id, ["by"] = by ?? Environment.MachineName, ["snooze"] = snooze });
@@ -127,12 +133,14 @@ namespace AlarmNow
             if (!string.IsNullOrEmpty(s) && File.Exists(s)) return s;
             return Sounds().FirstOrDefault();
         }
+        public const string SoundFilter = "*.wav;*.mp3;*.wma;*.m4a;*.aac;*.flac;*.ogg";
     }
 
     /// <summary>PC 에서 울리는 창: 큰 시각 · 이름 · 끄기 · 다시 알림. 맨 위에 뜨고 소리를 되풀이</summary>
     public sealed class RingForm : ThemedForm
     {
-        readonly SoundPlayer _sound;
+        readonly Sound _sound;
+        readonly Timer _talk;
         bool _quiet;
         public RingForm(Alarm a, Action dismiss, Action snooze, string from = null)
         {
@@ -147,21 +155,45 @@ namespace AlarmNow
             var label = new Label { Text = (string.IsNullOrEmpty(a.Label) ? I18n.T("알람") : a.Label) + (from != null ? "\n" + I18n.F("{0} 에서 울리는 알람", from) : ""), AutoSize = true, MaximumSize = new Size(T.Dpi(380), 0), Font = new Font(t.Font.FontFamily, 16f), ForeColor = t.Text, BackColor = Color.Transparent, Margin = new Padding(0, T.Dpi(2), 0, T.Dpi(18)) };
             var off = new TButton("끄기", BtnKind.Primary, "") { Width = T.Dpi(180), Height = T.Dpi(44) };
             var sn = new TButton(I18n.F("{0}분 뒤 다시", Ringer.SnoozeMinutes), BtnKind.Normal, "") { Width = T.Dpi(180), Height = T.Dpi(44) };
-            off.Click += (s, e) => dismiss();
+            // 🧪 실험실: 끄려면 계산 문제
+            Labs.MathQuiz quiz = Labs.Math ? new Labs.MathQuiz() : null;
+            TInput answer = null; Label qLabel = null;
+            void TryDismiss()
+            {
+                if (quiz != null && !quiz.Check(answer.Text)) { qLabel.Text = I18n.F("틀렸습니다. 다시: {0} = ?", quiz.Question); answer.Text = ""; answer.Box.Focus(); return; }
+                dismiss();
+            }
+            off.Click += (s, e) => TryDismiss();
             sn.Click += (s, e) => snooze();
-            root.Controls.Add(time); root.Controls.Add(label); root.Controls.Add(L.Row(off, sn));
+            root.Controls.Add(time); root.Controls.Add(label);
+            if (quiz != null)
+            {
+                qLabel = L.Text(I18n.F("끄려면 계산하세요: {0} = ?", quiz.Question));
+                answer = new TInput(140);
+                answer.Box.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; TryDismiss(); } };
+                root.Controls.Add(qLabel); root.Controls.Add(answer);
+                ClientSize = new Size(ClientSize.Width, ClientSize.Height + T.Dpi(80));
+            }
+            root.Controls.Add(L.Row(off, sn));
             Controls.Add(root);
-            FormClosing += (s, e) => { if (!_quiet) { _quiet = true; dismiss(); } };
-            var f = Ringer.SoundFile();
-            if (!DevShot.On) try { if (f != null) { _sound = new SoundPlayer(f); _sound.PlayLooping(); } else SystemSounds.Exclamation.Play(); } catch { }
-            Shown += (s, e) => { Activate(); FlashWindow(); };
+            FormClosing += (s, e) => { if (!_quiet) { if (quiz != null && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; return; } _quiet = true; dismiss(); } };
+            if (!DevShot.On) _sound = new Sound(Ringer.SoundFile(), true, Ringer.Volume, Ringer.FadeSeconds);
+            // 🧪 실험실: 알람 이름 읽어 주기 (처음 한 번 + 30초마다)
+            if (Labs.Speak && !DevShot.On)
+            {
+                string say = Labs.SpeechText(a, from);
+                Shown += (s, e) => Labs.Say(say, _sound);
+                _talk = new Timer { Interval = 30000 }; _talk.Tick += (s, e) => Labs.Say(say, _sound); _talk.Start();
+            }
+            Shown += (s, e) => { Activate(); FlashWindow(); answer?.Box.Focus(); };
         }
         void FlashWindow() { try { FlashWindowEx(Handle); } catch { } }
         static void FlashWindowEx(IntPtr h) { var fi = new FLASHWINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(FLASHWINFO)), hwnd = h, dwFlags = 3 | 12, uCount = uint.MaxValue }; FlashWindowEx(ref fi); }
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct FLASHWINFO { public uint cbSize; public IntPtr hwnd; public uint dwFlags, uCount, dwTimeout; }
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool FlashWindowEx(ref FLASHWINFO fi);
 
-        public void CloseQuiet() { _quiet = true; try { _sound?.Stop(); _sound?.Dispose(); } catch { } Close(); }
-        protected override void OnFormClosed(FormClosedEventArgs e) { try { _sound?.Stop(); } catch { } base.OnFormClosed(e); }
+        public void CloseQuiet() { _quiet = true; StopSound(); Close(); }
+        void StopSound() { try { _talk?.Stop(); _talk?.Dispose(); } catch { } try { _sound?.Dispose(); } catch { } Labs.Hush(); }
+        protected override void OnFormClosed(FormClosedEventArgs e) { StopSound(); base.OnFormClosed(e); }
     }
 }

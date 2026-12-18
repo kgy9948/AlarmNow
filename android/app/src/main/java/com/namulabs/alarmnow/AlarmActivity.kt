@@ -23,6 +23,7 @@ class AlarmActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        if (Store.labBright) window.attributes = window.attributes.apply { screenBrightness = 1f }   // 🧪 울릴 때 화면 밝기 최대 (이 화면에서만)
         setContent {
             val dark = when (Store.theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             NowTheme(dark) { AlarmScreen { finish() } }
@@ -41,7 +42,7 @@ private fun AlarmScreen(close: () -> Unit) {
         Text(r.time, fontSize = 72.sp, fontWeight = FontWeight.Bold, color = p.accent)
         Spacer(Modifier.height(8.dp))
         Text(r.label, fontSize = 26.sp, color = p.text, textAlign = TextAlign.Center)
-        Text("${Store.pcName} 의 알람", fontSize = 14.sp, color = p.sub)
+        Text(androidx.compose.ui.res.stringResource(R.string.alarm_of, r.from), fontSize = 14.sp, color = p.sub)
         Spacer(Modifier.height(48.dp))
         NowButton("끄기", primary = true, modifier = Modifier.fillMaxWidth().height(64.dp)) { Ringer.reply(ctx, "dismiss") }
         Spacer(Modifier.height(12.dp))

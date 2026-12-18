@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18
+- **폰에서도 알람 추가**: 폰 앱의 '이 폰 알람'에서 시각 · 반복 요일 · 이름 · 소리 · 진동 · 켜기/끄기를 정하고 고치거나 지울 수 있습니다. 폰이 직접 정확한 시각을 지키고(절전 중에도), 울리면 PC 와 연결된 다른 기기도 같이 울립니다. 어디서 꺼도 전부 멈추고, 다시 알림은 폰이 맡습니다. 알람마다 'PC · 다른 기기도 같이 울리기'를 끌 수 있습니다.
+- **빠른 알람(타이머)**: 5분 · 10분 · 15분 · 30분 · 1시간 뒤 또는 직접 정한 분 뒤에 한 번 울리고, 울리면 목록에서 사라집니다. 알림 영역 메뉴와 CLI(`alarmnow in 10`)에서도. 다시 알림도 초 단위로 정확해졌습니다.
+- **다음 한 번 건너뛰기**: 반복 알람의 다음 회차만 건너뜁니다 (휴일 등). 알람 목록 · 알림 영역 메뉴('다음 알람 건너뛰기') · CLI(`alarmnow skip` / `unskip`).
+- **PC 소리 강화**: 내 소리 파일(MP3 · WAV · WMA 등), 이 앱만의 음량, 점점 커지는 소리(15초 ~ 2분).
+- **폰 소리 강화**: 알람 소리 고르기, 점점 커지는 소리, 이 폰 알람의 다시 알림 시간.
+- **폰에 PC 다음 알람 표시**: PC 가 '이 폰에서 울릴 다음 알람'을 폰에 알려 주어 폰 앱에 보입니다.
+- **🧪 실험실** (모두 기본 꺼짐): PC — 절전에서 깨워 울리기, 끄려면 계산 문제 풀기, 알람 이름 읽어 주기, 10분 전 미리 알림(눌러서 건너뛰기). 폰 — 흔들어서 다시 알림, 손전등 깜빡이기, 알람 화면 밝기 최대.
+- 폰 앱도 1.2.0
+
+---
+- **Add alarms on the phone**: the phone app's 'Alarms on this phone' sets time, repeat days, name, sound, vibration and on/off, and edits or deletes them. The phone keeps exact time itself (even in Doze); when one rings, the PC and other connected devices ring too. Dismiss anywhere stops them all; the phone handles snooze. Each alarm can opt out of ringing other devices.
+- **Quick alarm (timer)**: rings once in 5/10/15/30/60 minutes or a custom number of minutes, then leaves the list. Also in the tray menu and CLI (`alarmnow in 10`). Snooze is now exact to the second.
+- **Skip next**: skip only the next ring of a repeating alarm (holidays etc.). From the list, the tray menu ('Skip next alarm') and CLI (`alarmnow skip` / `unskip`).
+- **Better PC sound**: your own sound file (MP3, WAV, WMA…), an app-only volume, and fade-in (15 s – 2 min).
+- **Better phone sound**: pick the alarm sound, fade-in, and the snooze length for phone alarms.
+- **Next PC alarm on the phone**: the PC tells each phone its next alarm that will ring there, shown in the phone app.
+- **🧪 Labs** (all off by default): PC — wake from sleep to ring, solve a math problem to dismiss, read the alarm name aloud, 10-minute heads-up (click to skip). Phone — shake to snooze, blink the flashlight, full brightness on the alarm screen.
+- Phone app is 1.2.0 too
+
 ## 1.1.3 — 2026-12-18
 - 고침: 다른 프로세스(명령 줄 · 관리자로 다시 실행 등)가 바꾼 설정을 켜져 있는 앱이 몰랐고, 나중에 저장하면서 그 값을 덮어쓰던 문제 (설정 파일이 바뀌면 다시 읽고, 저장 직전에도 다시 읽음)
 

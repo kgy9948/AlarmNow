@@ -23,6 +23,7 @@ namespace AlarmNow
             AddPage("alarms", "알람", "", BuildAlarms);
             AddPage("devices", "기기", "", BuildDevices);
             AddSettingsPage();
+            AddPage("labs", "실험실", "", BuildLabs);
             ExtraSettings = BuildExtraSettings;
             Link.Changed += OnLinkChanged;
             FormClosed += (s, e) => { Link.Changed -= OnLinkChanged; if (Current == this) Current = null; };
@@ -51,11 +52,51 @@ namespace AlarmNow
             _tray = new NotifyIcon { Icon = Icon, Text = "AlarmNow", Visible = !_demo };
             var m = new ContextMenuStrip();
             m.Items.Add(I18n.T("열기"), null, (s, e) => ShowMain());
+            var quick = new ToolStripMenuItem(I18n.T("빠른 알람"));
+            foreach (int mins in QuickMinutes) { int mm = mins; quick.DropDownItems.Add(QuickText(mm), null, (s, e) => AddQuick(mm)); }
+            m.Items.Add(quick);
+            var skip = new ToolStripMenuItem(I18n.T("다음 알람 건너뛰기"));
+            skip.Click += (s, e) =>
+            {
+                var n = Alarms.Upcoming(DateTime.Now); if (n == null) return;
+                n.Value.alarm.SkipNext(true); if (!_demo) Alarms.Save(); Current?.RefreshIf("alarms");
+                _tray.ShowBalloonTip(3000, "AlarmNow", I18n.F("건너뜀: {0} {1}", n.Value.at.ToString("M/d HH:mm"), n.Value.alarm.Label), ToolTipIcon.Info);
+            };
+            m.Items.Add(skip);
+            m.Opening += (s, e) =>
+            {
+                var n = Alarms.Upcoming(DateTime.Now);
+                skip.Enabled = n != null;
+                skip.Text = n == null ? I18n.T("다음 알람 건너뛰기") : I18n.F("다음 알람 건너뛰기 ({0} {1})", n.Value.at.ToString("HH:mm"), n.Value.alarm.Label).Replace("  ", " ").Replace(" )", ")");
+            };
+            m.Items.Add(new ToolStripSeparator());
             m.Items.Add(I18n.T("끝내기"), null, (s, e) => { _exit = true; _tray.Visible = false; foreach (Form f in Application.OpenForms.Cast<Form>().ToList()) f.Close(); });
             _tray.ContextMenuStrip = m;
             _tray.DoubleClick += (s, e) => ShowMain();
         }
         static void ShowMain() { var f = Current; if (f == null) return; f.Show(); f.WindowState = FormWindowState.Normal; f.Activate(); }
+
+        /// <summary>알림 영역 말풍선 (누르면 onClick)</summary>
+        static Action _balloonClick;
+        public static void Balloon(string title, string text, Action onClick = null)
+        {
+            if (_tray == null || _demo) return;
+            if (_balloonClick == null) { _tray.BalloonTipClicked += (s, e) => { var a = _balloonClick; _balloonClick = null; a?.Invoke(); }; _tray.BalloonTipClosed += (s, e) => _balloonClick = null; }
+            _balloonClick = onClick ?? (() => { });
+            _tray.ShowBalloonTip(10000, title, text, ToolTipIcon.Info);
+        }
+
+        // ── 빠른 알람 (타이머) ──
+        static readonly int[] QuickMinutes = { 5, 10, 15, 30, 60 };
+        static string QuickText(int mins) => mins % 60 == 0 ? I18n.F("{0}시간 뒤", mins / 60) : I18n.F("{0}분 뒤", mins);
+        static void AddQuick(int mins, string label = null)
+        {
+            var a = Alarms.In(mins * 60, string.IsNullOrWhiteSpace(label) ? I18n.F("타이머 {0}분", mins) : label.Trim());
+            Alarms.All.Add(a);
+            if (!_demo) Alarms.Save();
+            Current?.RefreshIf("alarms");
+            _tray?.ShowBalloonTip(3000, "AlarmNow", I18n.F("{0} 에 울립니다: {1}", a.At.Value.ToString("HH:mm:ss"), a.Label), ToolTipIcon.Info);
+        }
 
         protected override void OnShown(EventArgs e)
         {
@@ -113,7 +154,7 @@ namespace AlarmNow
                 int days = dayMask;
                 var a = _editing ?? new Alarm();
                 a.Hour = (int)hh.Value; a.Minute = (int)mm.Value; a.Days = days; a.Label = label.Text.Trim(); a.Targets = targetIds[Math.Max(0, target.SelectedIndex)];
-                a.Enabled = true; a.FiredOn = "";
+                a.Enabled = true; a.FiredOn = ""; a.At = null; a.Temp = false; a.Skip = "";
                 if (_editing == null) Alarms.All.Add(a);
                 _editing = null;
                 if (!_demo) Alarms.Save();
@@ -124,6 +165,17 @@ namespace AlarmNow
             Full(card, L.Row(btns.ToArray()));
             f.Controls.Add(card);
 
+            // 빠른 알람 (타이머): 지금부터 N분 뒤 한 번, 울리면 목록에서 사라짐
+            var qc = new TCard("빠른 알람", "지금부터 몇 분 뒤 한 번 울리고, 울리면 목록에서 사라집니다");
+            var qBtns = QuickMinutes.Select(mins => { var b = new TButton(QuickText(mins), BtnKind.Normal, "") { Margin = new Padding(0, 0, T.Dpi(6), 0) }; b.Click += (s, e) => AddQuick(mins); return (Control)b; }).ToArray();
+            Full(qc, L.Row(qBtns));
+            var qMin = new TNumber(1, 1440, 80) { Value = Math.Max(1, Math.Min(1440, (int)Kit.GetNum("quick.last", 20))) };
+            var qLabel = new TInput(220);
+            var qGo = new TButton("울리기", BtnKind.Primary, "");
+            qGo.Click += (s, e) => { if (!_demo) Kit.Set("quick.last", (int)qMin.Value); AddQuick((int)qMin.Value, qLabel.Text); };
+            Row(qc, "직접", L.Row(qMin, L.Text("분 뒤"), qLabel, qGo));
+            f.Controls.Add(qc);
+
             // 목록
             if (Alarms.All.Count == 0) { var empty = new TCard("알람 목록"); Full(empty, Sub("아직 알람이 없습니다. 위에서 추가하세요.")); f.Controls.Add(empty); return; }
             foreach (var a in Alarms.All.OrderBy(x => x.Hour * 60 + x.Minute).ToList())
@@ -132,12 +184,23 @@ namespace AlarmNow
                 var on = new TCheck("") { Checked = a.Enabled };
                 on.CheckedChanged += (s, e) => { a.Enabled = on.Checked; if (on.Checked) a.FiredOn = ""; if (!_demo) Alarms.Save(); };
                 var time = new Label { Text = a.TimeText, AutoSize = true, Font = new Font(t.Font.FontFamily, 22f, FontStyle.Bold), ForeColor = a.Enabled ? t.Text : t.SubText, BackColor = Color.Transparent, Margin = new Padding(T.Dpi(6), 0, T.Dpi(14), 0) };
-                var info = L.Stack(L.Text((string.IsNullOrEmpty(a.Label) ? I18n.T("알람") : a.Label)), L.Text(a.DaysText + " · " + Ringer.TargetsText(a.Targets), true));
+                string when = a.At != null ? I18n.F("{0} 에 한 번", a.At.Value.ToString("M/d HH:mm:ss")) : a.DaysText;
+                if (a.Skipped is DateTime sk) when += " · " + I18n.F("{0} 한 번 건너뜀", sk.ToString("M/d (ddd) HH:mm", I18n.En ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.GetCultureInfo("ko-KR")));
+                var info = L.Stack(L.Text((string.IsNullOrEmpty(a.Label) ? I18n.T("알람") : a.Label)), L.Text(when + " · " + Ringer.TargetsText(a.Targets), true));
                 var test = new TButton("지금 울려 보기", BtnKind.Ghost, ""); test.Click += (s, e) => Ringer.Ring(a);
                 var edit = new TButton("고치기", BtnKind.Ghost, ""); edit.Click += (s, e) => { _editing = a; RefreshPage(); };
                 var del = new TButton("지우기", BtnKind.Ghost, ""); del.Click += (s, e) => { if (Dialogs.Confirm(this, I18n.F("{0} {1} 알람을 지울까요?", a.TimeText, a.Label), "지우기", "취소", true)) { Alarms.All.Remove(a); if (!_demo) Alarms.Save(); RefreshPage(); } };
+                var row = new List<Control> { test, edit };
+                if (a.Enabled && a.Days != 0 && a.At == null)
+                {
+                    bool skipped = a.Skipped != null;
+                    var sk2 = new TButton(skipped ? "건너뛰기 취소" : "다음 한 번 건너뛰기", BtnKind.Ghost, "");
+                    sk2.Click += (s, e) => { a.SkipNext(!skipped); if (!_demo) Alarms.Save(); RefreshPage(); };
+                    row.Add(sk2);
+                }
+                row.Add(del);
                 Full(c, L.Row(on, time, info));
-                Full(c, L.Row(test, edit, del));
+                Full(c, L.Row(row.ToArray()));
                 f.Controls.Add(c);
             }
         }
@@ -238,16 +301,73 @@ namespace AlarmNow
             Row(c, "다시 알림", L.Row(snooze, L.Text("분 뒤")));
             var max = new TNumber(1, 60, 80) { Value = Ringer.MaxMinutes }; max.ValueChanged += (s, e) => { if (!_demo) Ringer.MaxMinutes = (int)max.Value; };
             Row(c, "최대 울림", L.Row(max, L.Text("분 (안 끄면 저절로 멈춤)")));
+            // 소리: Windows 알람 소리들 + 내 소리 파일 (WAV · MP3 · WMA …)
             var sounds = Ringer.Sounds();
-            var snd = new TCombo(300, sounds.Select(x => (object)System.IO.Path.GetFileNameWithoutExtension(x)).ToArray());
-            snd.SelectedIndex = Math.Max(0, sounds.IndexOf(Ringer.SoundFile() ?? ""));
+            var cur = Ringer.SoundFile() ?? "";
+            if (cur.Length > 0 && !sounds.Contains(cur)) sounds.Insert(0, cur);
+            var snd = new TCombo(260, sounds.Select(x => (object)System.IO.Path.GetFileNameWithoutExtension(x)).ToArray());
+            snd.SelectedIndex = Math.Max(0, sounds.IndexOf(cur));
             snd.SelectedIndexChanged += (s, e) => { if (!_demo && snd.SelectedIndex >= 0) Ringer.Sound = sounds[snd.SelectedIndex]; };
-            var play = new TButton("들어 보기", BtnKind.Normal, ""); play.Click += (s, e) => { try { if (snd.SelectedIndex >= 0) new System.Media.SoundPlayer(sounds[snd.SelectedIndex]).Play(); } catch { } };
-            Row(c, "PC 소리", L.Row(snd, play));
+            var play = new TButton("들어 보기", BtnKind.Normal, ""); play.Click += (s, e) => { if (snd.SelectedIndex >= 0) Sound.Preview(sounds[snd.SelectedIndex], Ringer.Volume); };
+            var pick = new TButton("내 소리 파일…", BtnKind.Normal, "");
+            pick.Click += (s, e) =>
+            {
+                using (var d = new System.Windows.Forms.OpenFileDialog { Title = I18n.T("알람 소리 파일"), Filter = I18n.T("소리 파일") + "|" + Ringer.SoundFilter + "|" + I18n.T("모든 파일") + "|*.*" })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    using (var test = new Sound(d.FileName, false, 0))
+                        if (!test.UsesMci && !d.FileName.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)) { Dialogs.Error(this, I18n.T("이 파일은 재생할 수 없습니다. WAV · MP3 · WMA 파일을 골라 주세요.")); return; }
+                    if (!_demo) Ringer.Sound = d.FileName;
+                    RefreshPage();
+                }
+            };
+            Row(c, "PC 소리", L.Stack(L.Row(snd, play, pick), L.Text("내 소리 파일은 MP3 · WAV · WMA 등을 쓸 수 있습니다. 파일을 옮기거나 지우면 Windows 기본 알람 소리로 울립니다.", true)));
+            var vol = new TSlider(0, 100, 220) { Value = Ringer.Volume };
+            vol.ValueChanged += (s, e) => { if (!_demo) Ringer.Volume = vol.Value; };
+            Row(c, "PC 음량", L.Row(vol, L.Text("이 앱의 소리만 (Windows 음량과 곱해짐)", true)));
+            var fades = new[] { 0, 15, 30, 60, 120 };
+            var fade = new TCombo(200, I18n.T("끔 (바로 크게)"), I18n.F("{0}초 동안", 15), I18n.F("{0}초 동안", 30), I18n.F("{0}분 동안", 1), I18n.F("{0}분 동안", 2));
+            fade.SelectedIndex = Math.Max(0, Array.IndexOf(fades, Ringer.FadeSeconds));
+            fade.SelectedIndexChanged += (s, e) => { if (!_demo && fade.SelectedIndex >= 0) Ringer.FadeSeconds = fades[fade.SelectedIndex]; };
+            Row(c, "점점 크게", L.Row(fade, L.Text("작게 시작해 점점 커집니다", true)));
             var auto = new TCheck("Windows 에 로그인하면 알림 영역에서 시작 (알람을 놓치지 않게)") { Checked = AutoRun };
             auto.CheckedChanged += (s, e) => { if (!_demo) AutoRun = auto.Checked; };
             Full(c, auto);
             Full(c, Sub("PC 가 꺼져 있거나 절전 중이면 PC 알람은 울리지 않습니다 (절전에서 깨어나면 10분 안에 지난 알람은 늦게라도 울림)."));
+            f.Controls.Add(c);
+        }
+
+        // ── 🧪 실험실 ──
+        void BuildLabs(FlowLayoutPanel f)
+        {
+            Header(f, "실험실", "아직 다듬는 중인 기능들입니다. 모두 기본으로 꺼져 있습니다.");
+            var warn = new TCard(null);
+            Full(warn, L.Color_(I18n.T("⚠ 실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요."), Color.FromArgb(0xE0, 0x8A, 0x00), true));
+            f.Controls.Add(warn);
+
+            var c = new TCard("실험 기능");
+            void Lab(string name, string desc, Func<bool> get, Action<bool> set, string confirm = null)
+            {
+                var cb = new TCheck(name) { Checked = get() };
+                bool busy = false;
+                cb.CheckedChanged += (s, e) =>
+                {
+                    if (busy) return;
+                    if (cb.Checked && confirm != null && !Dialogs.Confirm(this, confirm, "켜기", "취소")) { busy = true; cb.Checked = false; busy = false; return; }
+                    if (!_demo) set(cb.Checked);
+                };
+                Full(c, L.Stack(cb, L.Text(desc, true, 760)));
+            }
+            Lab("🧪 절전에서 깨워 울리기", "PC 가 절전 중이어도 다음 알람 1분 전에 깨워 PC 에서도 울립니다 (Windows 대기 타이머). 노트북 덮개를 닫아 가방에 넣어 두면 깨어날 수 있으니 주의하세요.",
+                () => Labs.Wake, v => Labs.Wake = v,
+                "알람 시각마다 이 PC 를 절전에서 깨웁니다. 가방 속 노트북도 깨어날 수 있습니다. 전원 옵션의 '절전 모드 해제 타이머 허용'이 꺼져 있으면 동작하지 않습니다. 켤까요?");
+            Lab("🧪 끄려면 계산 문제 풀기", "PC 의 알람 창에서 '끄기' 전에 간단한 계산을 풀어야 합니다 (다시 알림은 그대로). 폰 · 다른 기기에서 끄면 그대로 꺼집니다.",
+                () => Labs.Math, v => Labs.Math = v);
+            Lab("🧪 알람 이름 읽어 주기", "PC 에서 울릴 때 시각과 알람 이름을 Windows 음성으로 읽어 줍니다 (30초마다). 한국어 음성이 없으면 다른 언어 음성으로 읽습니다.",
+                () => Labs.Speak, v => Labs.Speak = v);
+            Lab("🧪 10분 전 미리 알림", "알람 10분 전에 알림 영역에 말풍선을 띄웁니다. 말풍선을 누르면 이번 한 번만 건너뛸 수 있습니다.",
+                () => Labs.Remind, v => Labs.Remind = v);
+            if (Labs.Wake && Labs.WakeAt is DateTime w) Full(c, Sub(I18n.F("다음 깨우기: {0}", w.ToString("M/d HH:mm:ss"))));
             f.Controls.Add(c);
         }
 

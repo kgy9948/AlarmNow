@@ -21,6 +21,14 @@ namespace AlarmNow
         public string Targets = "";
         /// <summary>한 번만 알람이 마지막으로 울린 날 (다시 울리지 않게)</summary>
         public string FiredOn = "";
+        /// <summary>빠른 알람(타이머) · 다시 알림: 이 시각에 한 번 (초까지). 있으면 Hour · Minute · Days 대신 씀</summary>
+        public DateTime? At;
+        /// <summary>울리고 나면 목록에서 지움 (빠른 알람 · 다시 알림)</summary>
+        public bool Temp;
+        /// <summary>'다음 한 번 건너뛰기': 이 회차(yyyy-MM-dd HH:mm)는 울리지 않음</summary>
+        public string Skip = "";
+
+        public static string Key(DateTime at) => at.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
         public string TimeText => Hour.ToString("00") + ":" + Minute.ToString("00");
         static readonly string[] DayKo = { "월", "화", "수", "목", "금", "토", "일" };
@@ -43,12 +51,17 @@ namespace AlarmNow
         public DateTime? Next(DateTime from)
         {
             if (!Enabled) return null;
-            for (int i = 0; i < 8; i++)
+            if (At != null) return At.Value > from ? At : null;
+            for (int i = 0; i < 16; i++)   // 건너뛴 회차가 있으면 그다음 주까지
             {
                 var day = from.Date.AddDays(i);
                 var at = day.AddHours(Hour).AddMinutes(Minute);
                 if (at <= from) continue;
-                if (Days == 0 || (Days & Bit(day.DayOfWeek)) != 0) return at;
+                if (Days == 0 || (Days & Bit(day.DayOfWeek)) != 0)
+                {
+                    if (Skip.Length > 0 && Key(at) == Skip) continue;
+                    return at;
+                }
             }
             return null;
         }
@@ -56,15 +69,30 @@ namespace AlarmNow
         public Dictionary<string, object> ToJson() => new Dictionary<string, object>
         {
             ["id"] = Id, ["h"] = (double)Hour, ["m"] = (double)Minute, ["days"] = (double)Days, ["label"] = Label,
-            ["on"] = Enabled, ["targets"] = Targets, ["fired"] = FiredOn
+            ["on"] = Enabled, ["targets"] = Targets, ["fired"] = FiredOn,
+            ["at"] = At == null ? "" : At.Value.ToString("o"), ["temp"] = Temp, ["skip"] = Skip
         };
         public static Alarm FromJson(object o) => new Alarm
         {
             Id = MiniJson.Str(o, "id") ?? Guid.NewGuid().ToString("N").Substring(0, 10),
             Hour = (int)MiniJson.Num(o, 7, "h"), Minute = (int)MiniJson.Num(o, 0, "m"), Days = (int)MiniJson.Num(o, 0, "days"),
             Label = MiniJson.Str(o, "label") ?? "", Enabled = !(MiniJson.Get(o, "on") is bool b) || b,
-            Targets = MiniJson.Str(o, "targets") ?? "", FiredOn = MiniJson.Str(o, "fired") ?? ""
+            Targets = MiniJson.Str(o, "targets") ?? "", FiredOn = MiniJson.Str(o, "fired") ?? "",
+            At = DateTime.TryParse(MiniJson.Str(o, "at") ?? "", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at) ? at : (DateTime?)null,
+            Temp = MiniJson.Get(o, "temp") is bool tp && tp, Skip = MiniJson.Str(o, "skip") ?? ""
         };
+
+        /// <summary>반복 알람의 다음 회차를 건너뛰거나(true) 되돌림(false). 한 번 알람은 끄기/켜기</summary>
+        public void SkipNext(bool skip)
+        {
+            if (Days == 0 || At != null) { Enabled = !skip; if (!skip) FiredOn = ""; return; }
+            if (!skip) { Skip = ""; return; }
+            Skip = "";
+            var n = Next(DateTime.Now);
+            if (n != null) Skip = Key(n.Value);
+        }
+        /// <summary>건너뛰기로 한 회차 (지났으면 null)</summary>
+        public DateTime? Skipped => Skip.Length > 0 && DateTime.TryParseExact(Skip, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && d > DateTime.Now ? d : (DateTime?)null;
     }
 
     public static class Alarms
@@ -79,6 +107,7 @@ namespace AlarmNow
             {
                 if (File.Exists(FilePath))
                     All = (MiniJson.Arr(MiniJson.Parse(File.ReadAllText(FilePath, Encoding.UTF8))) ?? new List<object>()).Select(Alarm.FromJson).ToList();
+                All.RemoveAll(a => a.Temp && !a.Enabled && a.At != null && a.At < DateTime.Now.AddHours(-12));   // 지난 빠른 알람 · 다시 알림 정리
             }
             catch (Exception ex) { Kit.Log("알람 목록 읽기 실패: " + ex.Message); }
         }
@@ -120,25 +149,33 @@ namespace AlarmNow
             {
                 var n = a.Next(from.AddSeconds(-0.001));
                 if (n == null || n.Value > now) continue;
-                if (a.Days == 0)
+                if (a.Days == 0 || a.At != null)
                 {
-                    string key = n.Value.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                    string key = Alarm.Key(n.Value);
                     if (a.FiredOn == key) continue;
-                    a.FiredOn = key; a.Enabled = false; Save();
+                    a.FiredOn = key; a.Enabled = false;
+                    if (a.Temp) All.Remove(a);
+                    Save();
                 }
                 Kit.Log($"알람: {a.TimeText} {a.Label}");
                 Due?.Invoke(a);
             }
         }
 
-        /// <summary>'다시 알림': 지금부터 minutes 분 뒤 한 번 (목록에는 '다시 알림' 표시)</summary>
+        /// <summary>'다시 알림': 지금부터 minutes 분 뒤 한 번 (목록에는 '다시 알림' 표시, 울리면 지워짐)</summary>
         public static void Snooze(Alarm a, int minutes)
         {
-            var at = DateTime.Now.AddMinutes(minutes);
-            var s = new Alarm { Hour = at.Hour, Minute = at.Minute, Days = 0, Label = (a?.Label ?? "") + (I18n.En ? " (snooze)" : " (다시 알림)"), Targets = a?.Targets ?? "" };
-            All.RemoveAll(x => x.Label == s.Label && x.Days == 0 && !x.Enabled);
-            All.Add(s);
+            string label = (a?.Label ?? "").Replace(" (snooze)", "").Replace(" (다시 알림)", "") + (I18n.En ? " (snooze)" : " (다시 알림)");
+            All.RemoveAll(x => x.Label == label && x.Days == 0 && (!x.Enabled || x.Temp));
+            All.Add(In(minutes * 60, label, a?.Targets ?? ""));
             Save();
+        }
+
+        /// <summary>빠른 알람(타이머): 지금부터 seconds 초 뒤 한 번 울리고 목록에서 지워짐</summary>
+        public static Alarm In(int seconds, string label, string targets = "")
+        {
+            var at = DateTime.Now.AddSeconds(Math.Max(1, seconds));
+            return new Alarm { Hour = at.Hour, Minute = at.Minute, Days = 0, At = at, Temp = true, Label = label ?? "", Targets = targets ?? "" };
         }
     }
 }

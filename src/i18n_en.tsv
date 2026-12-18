@@ -71,3 +71,61 @@ PC 가 꺼져 있거나 절전 중이면 PC 알람은 울리지 않습니다 (�
 {0} {1} 알람을 지울까요?	Delete the {0} {1} alarm?
 {0} 와 연결을 끊을까요?	Unpair {0}?
 PC 알람을 폰 · 워치 · 연결된 기기에서도 같이 울림	PC alarms that also ring on your phone, watch and devices
+실험실	Labs
+아직 다듬는 중인 기능들입니다. 모두 기본으로 꺼져 있습니다.	Features still being polished. All are off by default.
+⚠ 실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	⚠ Experimental features may be unstable, change or disappear without notice. Turn them off if something goes wrong.
+실험 기능	Experimental features
+켜기	Turn on
+🧪 절전에서 깨워 울리기	🧪 Wake from sleep to ring
+PC 가 절전 중이어도 다음 알람 1분 전에 깨워 PC 에서도 울립니다 (Windows 대기 타이머). 노트북 덮개를 닫아 가방에 넣어 두면 깨어날 수 있으니 주의하세요.	Wakes the PC from sleep 1 minute before the next alarm so it rings on the PC too (Windows wake timer). Careful: a laptop closed in a bag can wake up too.
+알람 시각마다 이 PC 를 절전에서 깨웁니다. 가방 속 노트북도 깨어날 수 있습니다. 전원 옵션의 '절전 모드 해제 타이머 허용'이 꺼져 있으면 동작하지 않습니다. 켤까요?	This PC will wake from sleep at every alarm time, even a laptop in a bag. It does nothing if 'Allow wake timers' is off in Power Options. Turn it on?
+🧪 끄려면 계산 문제 풀기	🧪 Solve a math problem to dismiss
+PC 의 알람 창에서 '끄기' 전에 간단한 계산을 풀어야 합니다 (다시 알림은 그대로). 폰 · 다른 기기에서 끄면 그대로 꺼집니다.	The PC alarm window asks for a quick sum before 'Dismiss' works (Snooze is unchanged). Dismissing on a phone or other device still works as before.
+🧪 알람 이름 읽어 주기	🧪 Read the alarm name aloud
+PC 에서 울릴 때 시각과 알람 이름을 Windows 음성으로 읽어 줍니다 (30초마다). 한국어 음성이 없으면 다른 언어 음성으로 읽습니다.	When ringing on the PC, Windows speech reads the time and alarm name (every 30 seconds). Without a voice for your language, another voice is used.
+🧪 10분 전 미리 알림	🧪 10-minute heads-up
+알람 10분 전에 알림 영역에 말풍선을 띄웁니다. 말풍선을 누르면 이번 한 번만 건너뛸 수 있습니다.	Shows a notification-area balloon 10 minutes before an alarm. Click it to skip just this one.
+다음 깨우기: {0}	Next wake-up: {0}
+끄려면 계산하세요: {0} = ?	Solve to dismiss: {0} = ?
+틀렸습니다. 다시: {0} = ?	Wrong. Try again: {0} = ?
+{0} 분 뒤 알람: {1} {2}	Alarm in {0} min: {1} {2}
+눌러서 이번 한 번 건너뛰기	Click to skip this one
+이번 {0} {1} 알람을 건너뛸까요?	Skip this {0} {1} alarm?
+건너뛰기	Skip
+빠른 알람	Quick alarm
+지금부터 몇 분 뒤 한 번 울리고, 울리면 목록에서 사라집니다	Rings once a few minutes from now, then leaves the list
+울리기	Start
+직접	Custom
+{0}분 뒤	In {0} min
+{0}시간 뒤	In {0} h
+타이머 {0}분	Timer {0} min
+{0} 에 울립니다: {1}	Rings at {0}: {1}
+{0} 에 한 번	Once at {0}
+{0} 한 번 건너뜀	skipping {0}
+다음 한 번 건너뛰기	Skip next
+건너뛰기 취소	Undo skip
+다음 알람 건너뛰기	Skip next alarm
+다음 알람 건너뛰기 ({0} {1})	Skip next alarm ({0} {1})
+건너뜀: {0} {1}	Skipped: {0} {1}
+내 소리 파일…	My sound file…
+알람 소리 파일	Alarm sound file
+소리 파일	Sound files
+모든 파일	All files
+이 파일은 재생할 수 없습니다. WAV · MP3 · WMA 파일을 골라 주세요.	This file can't be played. Please pick a WAV, MP3 or WMA file.
+내 소리 파일은 MP3 · WAV · WMA 등을 쓸 수 있습니다. 파일을 옮기거나 지우면 Windows 기본 알람 소리로 울립니다.	Your own sound can be MP3, WAV, WMA and more. If the file is moved or deleted, the Windows default alarm sound plays.
+PC 음량	PC volume
+이 앱의 소리만 (Windows 음량과 곱해짐)	This app only (multiplied by the Windows volume)
+점점 크게	Fade in
+끔 (바로 크게)	Off (full volume at once)
+{0}초 동안	Over {0} s
+{0}분 동안	Over {0} min
+작게 시작해 점점 커집니다	Starts quiet and gets louder
+분을 주세요: alarmnow in 10 [이름]	Give minutes: alarmnow in 10 [name]
+분	min
+빠른 알람 (지금부터 N분 뒤 한 번)	Quick alarm (once, N minutes from now)
+다음 한 번 건너뛰기 · 되돌리기 (id 없으면 가장 가까운 알람)	Skip / unskip the next ring (no id = the nearest alarm)
+건너뜀	Skipped
+되돌림	Restored
+예정 없음	Nothing scheduled
+다음 {0}	Next {0}
+{0} 에서 울리는 알람	Alarm from {0}

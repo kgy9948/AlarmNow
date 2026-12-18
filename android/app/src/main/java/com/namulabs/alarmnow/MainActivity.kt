@@ -101,6 +101,7 @@ private fun Screen(act: MainActivity) {
                 Text(if (Store.connected) "연결됨 · 알람을 기다리는 중" else Store.status.ifEmpty { "연결 준비 중" }, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = p.text)
                 Text("PC: ${Store.pcName}", fontSize = 14.sp, color = p.sub)
                 if (Store.last.isNotEmpty()) Text("마지막 알람: ${Store.last}", fontSize = 13.sp, color = p.sub)
+                PcNextLine()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NowButton("이 폰에서 시험 울림") { Ringer.start(ctx, "local-test", "시험 울림", java.text.SimpleDateFormat("HH:mm").format(java.util.Date()), 60, 5) }
                     NowButton("다른 기기 울려 보기") {
@@ -118,6 +119,8 @@ private fun Screen(act: MainActivity) {
 
         Permissions()
 
+        PhoneAlarmsCard()
+
         if (Store.paired) ShareCard()
 
         NowCard("설정") {
@@ -131,8 +134,10 @@ private fun Screen(act: MainActivity) {
                     FilterChip(Store.theme == k, { Store.saveTheme(k) }, label = { Text(l) })
                 }
             }
-            Text("알람 소리는 휴대폰의 기본 알람 소리 · 알람 음량을 씁니다 (무음 모드에서도 울림).", fontSize = 13.sp, color = p.sub)
+            SoundSettings()
+            Text("알람은 휴대폰의 알람 음량으로 울립니다 (무음 모드에서도 울림).", fontSize = 13.sp, color = p.sub)
         }
+        LabsCard()
         NowCard("문의 · 후원") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NowButton("이메일") { open(ctx, "mailto:kgy9948@naver.com?subject=" + Uri.encode("[AlarmNow Android] 문의")) }
