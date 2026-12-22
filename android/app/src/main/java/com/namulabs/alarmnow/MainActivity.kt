@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
             }
             NowTheme(dark) { if (Store.showSetup) SetupWizard(this) { Store.showSetup = false } else Screen(this) }
         }
+        NowBoot.play(this, savedInstanceState, when (Store.theme) { "dark" -> true; "light" -> false; else -> NowBoot.systemDark(this) })
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleLink(intent) }
@@ -141,6 +142,12 @@ private fun Screen(act: MainActivity) {
                 listOf("system" to "시스템 따라가기", "light" to "심플 라이트", "dark" to "심플 다크").forEach { (k, l) ->
                     FilterChip(Store.theme == k, { Store.saveTheme(k) }, label = { Text(l) })
                 }
+            }
+            val bootCtx = androidx.compose.ui.platform.LocalContext.current
+            var boot by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(NowBoot.wanted(bootCtx)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(androidx.compose.ui.res.stringResource(R.string.boot_anim), Modifier.weight(1f), color = p.text)
+                Switch(boot, { boot = it; NowBoot.setWanted(bootCtx, it) })
             }
             SoundSettings()
             Text("알람은 휴대폰의 알람 음량으로 울립니다 (무음 모드에서도 울림).", fontSize = 13.sp, color = p.sub)

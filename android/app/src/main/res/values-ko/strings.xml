@@ -123,4 +123,5 @@
     <string name="setup_pc_none">연결 안 함 (이 폰만)</string>
     <string name="setup_labs_off">모두 꺼짐</string>
     <string name="setup_done_tip">모든 설정은 첫 화면에서 언제든 바꿀 수 있고, 설정 › \'처음 설정 다시\'로 이 안내를 다시 볼 수 있습니다.</string>
+    <string name="boot_anim">앱을 켤 때 부팅 애니메이션 보기</string>
 </resources>

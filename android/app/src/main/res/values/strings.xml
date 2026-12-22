@@ -123,4 +123,5 @@
     <string name="setup_pc_none">Not connected (this phone only)</string>
     <string name="setup_labs_off">All off</string>
     <string name="setup_done_tip">You can change everything later on the main screen, and see this guide again with Settings › \'Run setup again\'.</string>
+    <string name="boot_anim">Play the startup animation when the app opens</string>
 </resources>
