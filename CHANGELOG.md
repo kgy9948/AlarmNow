@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.1 (2026-12-22) — 깜빡임 · 끊김 고침 · Flicker fixes
+- **페이지를 바꿀 때 깜빡이던 것 고침**: 예전에는 덜 그려진 화면이 최대 0.1초 동안 조각조각 보였습니다. 이제 다 그린 뒤 한 번에 바뀝니다
+- **창이 사라졌다 나타나지 않음**: 테마 · 언어 · 모니터 배율이 바뀔 때 새 창을 다 그린 뒤 바꿔 끼웁니다. 알림 영역에 있거나 최소화한 창은 저절로 튀어나오지 않고, 다른 프로그램(게임)을 쓰는 중이면 포커스를 가져오지 않으며, 최대화한 창은 그대로 최대화됩니다
+- 게임 전체 화면 전환처럼 배율이 잠깐 바뀔 때 여러 번 다시 그리지 않음 · 같은 페이지를 다시 그려도 보던 자리 유지
+- **알림 영역 아이콘이 없어졌다 생기지 않음**: 탐색기가 다시 시작되거나 화면 배율이 바뀌어도 아이콘을 다시 넣고 (관리자 권한으로 켠 경우 포함), 끝낼 때 남는 유령 아이콘을 지웁니다
+- 알림 영역으로 시작할 때 창이 한순간 번쩍이던 것 고침
+
+---
+- **No more flicker when switching pages**: half-drawn pages used to show for up to 0.1 s; the new page now appears all at once
+- **The window no longer vanishes and comes back** when the theme, language or monitor scale changes. Hidden or minimized windows stay put, focus is not taken from the app or game you are using, and maximized windows stay maximized
+- Brief scale changes (a game going full screen) no longer redraw the window several times; refreshing a page keeps your scroll position
+- **The notification area icon stays**: it is put back when Explorer restarts or the scale changes (also when running as administrator), and no ghost icon is left after exit
+- No window flash when starting in the notification area
+
 ## 1.4.0 (2026-12-18) — 처음 설정 · First-run setup
 - **처음 설정 마법사 (PC)**: 처음 설치하고 켜면 6단계 안내가 뜹니다 — ① 모양(테마 자동 · 심플 라이트 · 심플 다크, 언어 자동 · 한국어 · English) ② 시작(Windows 로그인 때 알림 영역에서 시작, 업데이트 자동 확인 · 설치) ③ 알람(다시 알림 · 최대 울림 · 소리 · 음량 · 점점 크게 · 이 PC 에서 울리기) ④ 폰 · 기기 연결(기본 울릴 곳, 마치면 바로 연결 QR) ⑤ 실험실(기본 꺼짐, 시스템을 바꾸는 것은 원래의 경고 창을 그대로 거침) ⑥ 요약. '다음'을 눌러야 저장되고 '건너뛰기'는 그 단계를 바꾸지 않으며, 아무것도 고르지 않으면 지금 값 그대로입니다. 키보드: Enter 다음 · Alt+← 이전 · Esc 닫기.
 - **처음 설정 마법사 (폰)**: ① 모양(테마 · 앱 언어) ② 권한 — 알림 · 정확한 알람 · 잠금 화면 위 전체 화면 · 배터리 최적화 제외를 왜 필요한지와 함께 보여 주고 바로 허용 화면으로 ③ 알람(진동 · 소리 · 점점 크게 · 다시 알림) ④ PC 연결(QR · 코드 붙여넣기, 연결돼 있으면 함께 울리기 설정) ⑤ 실험실 ⑥ 요약. 처음 설치 때는 알림 권한을 마법사에서 설명과 함께 묻습니다.

@@ -50,7 +50,7 @@ namespace AlarmNow
         void EnsureTray()
         {
             if (_tray != null) return;
-            _tray = new NotifyIcon { Icon = Icon, Text = "AlarmNow", Visible = !_demo };
+            _tray = new NotifyIcon { Icon = Icon, Text = "AlarmNow", Visible = !_demo }; NoFlicker.KeepTrayIcon(_tray);
             var m = new ContextMenuStrip();
             m.Items.Add(I18n.T("열기"), null, (s, e) => ShowMain());
             var quick = new ToolStripMenuItem(I18n.T("빠른 알람"));
@@ -118,7 +118,7 @@ namespace AlarmNow
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); }
+            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; NoFlicker.HideAtStart(this); }
             else MaybeSetup();
         }
 
