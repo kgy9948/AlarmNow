@@ -21,6 +21,8 @@ namespace AlarmNow
             {
                 Name = "AlarmNow", Repo = "kgy9948/AlarmNow", Brand = Color.FromArgb(0xF2, 0xA5, 0x05),
                 DescKo = "PC 알람을 폰 · 워치 · 연결된 기기에서도 같이 울림", DescEn = "PC alarms that also ring on your phone, watch and devices",
+                UpdateKo = "설치하는 몇 초 동안은 알람이 울리지 않습니다. 곧 울릴 알람이 있으면 울린 뒤에 업데이트하세요. 알람 목록은 그대로입니다.",
+                UpdateEn = "Alarms cannot ring for the few seconds this takes. If one is about to go off, update after it. Your alarm list is kept.",
                 NeedsAdmin = false, ExtraThemes = false, Cli = true,
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
