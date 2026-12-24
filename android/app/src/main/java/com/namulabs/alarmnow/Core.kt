@@ -161,7 +161,7 @@ object Store {
     /** 페어링 코드: alarmnow://pair?v=1&s=<서버>&k=<키>&d=<PC→폰 토픽>&u=<폰→PC 토픽>&i=<자리 id>&n=<PC 이름> */
     fun pair(code: String): String? {
         val u = runCatching { Uri.parse(code.trim()) }.getOrNull() ?: return "코드를 읽지 못했습니다"
-        if (u.scheme != "alarmnow" || u.host != "pair") return "AlarmNow 연결 코드가 아닙니다"
+        if (u.scheme != "alarmnow" || u.host != "pair") return "WakeMesh 연결 코드가 아닙니다"
         val s = u.getQueryParameter("s") ?: return "서버 주소가 없습니다"
         val k = u.getQueryParameter("k") ?: return "키가 없습니다"
         val d = u.getQueryParameter("d") ?: return "토픽이 없습니다"

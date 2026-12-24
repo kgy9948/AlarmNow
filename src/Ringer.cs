@@ -106,6 +106,9 @@ namespace AlarmNow
             Kit.Log($"울림: {time} {a.Label}" + (origin != null ? $" ({origin.Name} 에서 울림)" : "") + $" → {(where.Count == 0 ? "-" : string.Join(", ", where))}");
         }
 
+        /// <summary>울리는 알람을 끔 (명령줄 stop)</summary>
+        public static void Stop() => End(false, null);
+
         /// <summary>끝내기 (어디서 눌렀든 전부). snooze = 다시 알림</summary>
         static void End(bool snooze, string by, bool silent = false)
         {
@@ -146,12 +149,12 @@ namespace AlarmNow
         {
             T.DpiScale = T.FormScale(this);
             var t = T.Cur;
-            Text = "AlarmNow"; TopMost = true; ShowInTaskbar = true; StartPosition = FormStartPosition.CenterScreen;
+            Text = "WakeMesh"; TopMost = true; ShowInTaskbar = true; StartPosition = FormStartPosition.CenterScreen;
             MinimizeBox = MaximizeBox = false; ShowMinMax = false;
             try { Icon = Icon.ExtractAssociatedIcon(Kit.ExePath); } catch { }
             ClientSize = new Size(T.Dpi(440), T.Dpi(300));
             var root = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = t.Window, Padding = new Padding(T.Dpi(28), T.Dpi(20), T.Dpi(28), T.Dpi(16)) };
-            var time = new Label { Text = DateTime.Now.ToString("HH:mm"), AutoSize = true, Font = new Font(t.Font.FontFamily, 44f, FontStyle.Bold), ForeColor = Kit.Meta.Brand, BackColor = Color.Transparent };
+            var time = new Label { Text = DateTime.Now.ToString("HH:mm"), AutoSize = true, Font = new Font(t.Font.FontFamily, 44f, FontStyle.Bold), ForeColor = t.Accent, BackColor = Color.Transparent };
             var label = new Label { Text = (string.IsNullOrEmpty(a.Label) ? I18n.T("알람") : a.Label) + (from != null ? "\n" + I18n.F("{0} 에서 울리는 알람", from) : ""), AutoSize = true, MaximumSize = new Size(T.Dpi(380), 0), Font = new Font(t.Font.FontFamily, 16f), ForeColor = t.Text, BackColor = Color.Transparent, Margin = new Padding(0, T.Dpi(2), 0, T.Dpi(18)) };
             var off = new TButton("끄기", BtnKind.Primary, "") { Width = T.Dpi(180), Height = T.Dpi(44) };
             var sn = new TButton(I18n.F("{0}분 뒤 다시", Ringer.SnoozeMinutes), BtnKind.Normal, "") { Width = T.Dpi(180), Height = T.Dpi(44) };

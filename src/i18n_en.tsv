@@ -1,4 +1,4 @@
-# AlarmNow 영어 표 (한국어 → English)
+# WakeMesh 영어 표 (한국어 → English)
 알람	Alarms
 기기	Devices
 새 알람	New alarm
@@ -49,8 +49,8 @@
 응답 기록 없음	No reply yet
 마지막 응답 {0}	Last reply {0}
 (연결 기다리는 중)	(waiting to pair)
-폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 폰과 이어진 워치(Wear OS · Galaxy Watch 등)에도 알람 알림이 진동으로 갑니다.	Install the AlarmNow app on a phone or tablet and scan the QR code. Watches paired with the phone (Wear OS, Galaxy Watch…) get the alarm too, with vibration.
-1. 폰에 AlarmNow 앱을 설치합니다 (아래 '앱 받기').	1. Install the AlarmNow app on the phone ('Get the app').
+폰 · 태블릿에 WakeMesh 앱을 설치하고 QR 을 찍으면 연결됩니다. 폰과 이어진 워치(Wear OS · Galaxy Watch 등)에도 알람 알림이 진동으로 갑니다.	Install the WakeMesh app on a phone or tablet and scan the QR code. Watches paired with the phone (Wear OS, Galaxy Watch…) get the alarm too, with vibration.
+1. 폰에 WakeMesh 앱을 설치합니다 (아래 '앱 받기').	1. Install the WakeMesh app on the phone ('Get the app').
 2. 앱에서 [PC 연결] → QR 을 찍습니다.	2. In the app, tap [Connect PC] and scan the QR code.
 3. 연결되면 이 화면이 자동으로 바뀝니다.	3. This screen updates by itself once connected.
 QR 에는 이 기기만의 비밀 키가 들어 있습니다. 다른 사람에게 보여 주지 마세요.	The QR code holds this device's secret key. Don't show it to others.
@@ -67,7 +67,7 @@ PC 가 꺼져 있거나 절전 중이면 PC 알람은 울리지 않습니다 (�
 {0}분 뒤 다시	Again in {0} min
 열기	Open
 끝내기	Quit
-알림 영역에서 알람을 계속 지킵니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	AlarmNow keeps watching your alarms from the notification area. Right-click the icon to quit.
+알림 영역에서 알람을 계속 지킵니다. 끝내려면 아이콘을 오른쪽 클릭하세요.	WakeMesh keeps watching your alarms from the notification area. Right-click the icon to quit.
 {0} {1} 알람을 지울까요?	Delete the {0} {1} alarm?
 {0} 와 연결을 끊을까요?	Unpair {0}?
 PC 알람을 폰 · 워치 · 연결된 기기에서도 같이 울림	PC alarms that also ring on your phone, watch and devices
@@ -120,7 +120,7 @@ PC 음량	PC volume
 {0}초 동안	Over {0} s
 {0}분 동안	Over {0} min
 작게 시작해 점점 커집니다	Starts quiet and gets louder
-분을 주세요: alarmnow in 10 [이름]	Give minutes: alarmnow in 10 [name]
+분을 주세요: wakemesh in 10 [이름]	Give minutes: wakemesh in 10 [name]
 분	min
 빠른 알람 (지금부터 N분 뒤 한 번)	Quick alarm (once, N minutes from now)
 다음 한 번 건너뛰기 · 되돌리기 (id 없으면 가장 가까운 알람)	Skip / unskip the next ring (no id = the nearest alarm)
@@ -143,7 +143,7 @@ PC 음량	PC volume
 절전 › 절전 모드 해제 타이머 허용 (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)	Sleep › Allow wake timers (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)
 전원 연결(AC) = 1 (사용), 배터리(DC) = 1 (사용)	Plugged in (AC) = 1 (Enable), On battery (DC) = 1 (Enable)
 생길 수 있는 문제: 이 앱뿐 아니라 다른 앱 · Windows 업데이트 등이 예약한 시각에도 PC 가 절전에서 깨어납니다. 가방 속 노트북이 깨어나 배터리가 닳거나 뜨거워질 수 있습니다.	Possible problems: the PC will also wake from sleep for timers set by other apps, Windows Update and so on. A laptop in a bag may wake up, drain its battery or get hot.
-되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: alarmnow labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.	How to undo: turn this off or use Labs › Revert all (command line: alarmnow labs revert). The values from before the change are saved and put back exactly in that power plan. Uninstalling the app restores them too.
+되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: wakemesh labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.	How to undo: turn this off or use Labs › Revert all (command line: wakemesh labs revert). The values from before the change are saved and put back exactly in that power plan. Uninstalling the app restores them too.
 🧪 울릴 때 음소거 해제 · 음량 50 % 보장	🧪 Unmute and ensure 50 % volume while ringing
 PC 에서 울릴 때 Windows 가 음소거이거나 음량이 50 % 보다 작으면, 울리는 동안만 음소거를 풀고 50 % 로 올립니다. 알람이 끝나면 원래대로 되돌립니다.	When an alarm rings on the PC and Windows is muted or below 50 %, unmutes and raises it to 50 % only while it rings. Puts it back when the alarm ends.
 이 기능은 Windows 소리 설정을 잠깐 바꿉니다.	This briefly changes Windows sound settings.
@@ -182,15 +182,15 @@ Enter 다음 · Alt+← 이전 · Esc 닫기	Enter next · Alt+← back · Esc c
 다음	Next
 {0} / {1} 단계	Step {0} of {1}
 시작하기	Get started
-AlarmNow 에 오신 것을 환영합니다. 몇 가지만 고르면 바로 쓸 수 있습니다. 모든 단계는 건너뛸 수 있고, 나중에 설정에서 언제든 바꿀 수 있습니다.	Welcome to AlarmNow. Pick a few things and you're ready to go. Every step can be skipped, and you can change everything later in Settings.
+WakeMesh 에 오신 것을 환영합니다. 몇 가지만 고르면 바로 쓸 수 있습니다. 모든 단계는 건너뛸 수 있고, 나중에 설정에서 언제든 바꿀 수 있습니다.	Welcome to WakeMesh. Pick a few things and you're ready to go. Every step can be skipped, and you can change everything later in Settings.
 자동	Auto
 '자동'은 Windows 의 밝은/어두운 모드와 표시 언어를 따릅니다. '다음'을 누르면 바로 바뀝니다.	'Auto' follows Windows' light/dark mode and display language. Changes apply when you press 'Next'.
-알람은 AlarmNow 가 켜져 있어야 울립니다. 창을 닫아도 알림 영역(시계 옆)에서 계속 알람을 지킵니다.	Alarms ring only while AlarmNow is running. Closing the window keeps it watching your alarms from the notification area (next to the clock).
+알람은 WakeMesh 가 켜져 있어야 울립니다. 창을 닫아도 알림 영역(시계 옆)에서 계속 알람을 지킵니다.	Alarms ring only while WakeMesh is running. Closing the window keeps it watching your alarms from the notification area (next to the clock).
 관리자 권한은 필요 없습니다. 끝내려면 알림 영역 아이콘을 오른쪽 클릭 › 끝내기.	No admin rights needed. To quit, right-click the notification area icon › Exit.
 자주 바꾸는 알람 옵션입니다. 알람마다 다른 것(시각 · 반복 · 이름 · 울릴 곳)은 '알람' 탭에서 정합니다.	The alarm options people change most. Per-alarm things (time, repeat, name, where it rings) are set on the 'Alarms' tab.
 내 소리 파일(MP3 · WAV · WMA)은 설정에서 고를 수 있습니다.	You can pick your own sound file (MP3, WAV, WMA) in Settings.
 이 PC 에서 울리기 (끄면 폰 · 워치에서만 울림)	Ring on this PC (off = only the phone and watch ring)
-폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.	Install the AlarmNow app on a phone or tablet and scan the QR code to connect. When an alarm rings in one place, every connected place (this PC, phones, watches paired to them) rings too, and dismissing anywhere stops them all.
+폰 · 태블릿에 WakeMesh 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.	Install the WakeMesh app on a phone or tablet and scan the QR code to connect. When an alarm rings in one place, every connected place (this PC, phones, watches paired to them) rings too, and dismissing anywhere stops them all.
 폰 · 워치와 함께 울리기	Ring together with phone and watch
 연결한 기기: {0}대	Connected devices: {0}
 알람마다 따로 정하지 않았을 때. '고른 것'은 '기기' 탭에서 고릅니다.	When an alarm doesn't set its own. Choose devices for 'Picked' on the 'Devices' tab.
@@ -219,3 +219,15 @@ Windows 기본 알람 소리	Windows default alarm sound
 이 기기 알람이 울리면 다른 곳도 같이 울리기	When this device's alarm rings, ring the others too
 폰 알람을 함께 울리려면 폰 앱에서 '이 폰 알람을 다른 기기에도 알리기'를 켜고 알림 접근을 허용하세요 (폰 시계 앱의 알람이 울릴 때를 알아챕니다).	To ring phone alarms together, turn on 'Tell other devices about this phone's alarms' in the phone app and allow notification access (it notices when the phone's clock app rings).
 시작	Startup
+울리는 알람이 없습니다	No alarm is ringing
+알람을 끄지 못했습니다	Could not stop the alarm
+알람을 껐습니다	The alarm was stopped
+켜져 있음	Running
+꺼져 있음	Not running
+울리는 중	Ringing
+알람 {0}개 · 켠 것 {1}개	{0} alarms · {1} on
+건너뛴 알람이 없습니다	No alarm is being skipped
+켜져 있는지 · 울리는 중인지	whether it is running or ringing
+울리는 알람 끄기	stop the ringing alarm
+새 버전 확인 · 설치	check for and install a new version
+(명령마다 --json 을 붙이면 JSON 한 줄)	(add --json to any command for one line of JSON)

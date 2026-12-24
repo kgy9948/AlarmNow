@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    AlarmNow : PC 에서 알람이 울리면 폰 · 웨어러블 · 연결된 기기도 같이 울림 (하나만 · 고른 것 · 전부)
+    WakeMesh : PC 에서 알람이 울리면 폰 · 웨어러블 · 연결된 기기도 같이 울림 (하나만 · 고른 것 · 전부)
     .NET Framework 4.8 (Windows 10/11 기본 내장) → 런타임 설치 없이 실행.  빌드: dotnet build -c Release
   -->
   <PropertyGroup>
@@ -8,16 +8,16 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <AssemblyName>AlarmNow</AssemblyName>
+    <AssemblyName>WakeMesh</AssemblyName>
     <RootNamespace>AlarmNow</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.6.0</Version>
-    <Product>AlarmNow</Product>
+    <Version>1.7.0</Version>
+    <Product>WakeMesh</Product>
     <Company>NAMU.LABS</Company>
-    <AssemblyTitle>AlarmNow</AssemblyTitle>
+    <AssemblyTitle>WakeMesh</AssemblyTitle>
     <Description>PC alarms that also ring on your phone, watch and other devices</Description>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>

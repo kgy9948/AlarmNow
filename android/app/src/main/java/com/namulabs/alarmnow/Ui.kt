@@ -22,9 +22,9 @@ class Pal(
 )
 private fun c(rgb: Long) = Color(0xFF000000 or rgb)
 val SimpleLight = Pal(false, c(0xF5F6FA), c(0xFFFFFF), c(0xF0F1F6), c(0xE3E5EC), c(0x15171C), c(0x6A6F7E),
-    c(0xD98E00), c(0xFFF3D6), c(0x8A5A00), c(0xDC3545))
+    c(0x8A35BF), c(0xF1E4F9), c(0x6F2A9A), c(0xDC3545))
 val SimpleDark = Pal(true, c(0x111215), c(0x1B1C21), c(0x24262D), c(0x2E3038), c(0xECECF1), c(0x9A9CAA),
-    c(0xF2A505), c(0x2A2414), c(0xFFFFFF), c(0xFF5D6C))
+    c(0xB87FDB), c(0x2B2035), c(0xFFFFFF), c(0xFF5D6C))
 val LocalPal = staticCompositionLocalOf { SimpleDark }
 val CardShape = RoundedCornerShape(16.dp)
 val CtlShape = RoundedCornerShape(11.dp)

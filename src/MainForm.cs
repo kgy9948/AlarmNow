@@ -21,10 +21,10 @@ namespace AlarmNow
         public MainForm() : base(980, 720)
         {
             Current = this;
-            AddPage("alarms", "알람", "", BuildAlarms);
-            AddPage("devices", "기기", "", BuildDevices);
+            AddPage("alarms", "알람", "\uE823", BuildAlarms);
+            AddPage("devices", "기기", "\uE8EA", BuildDevices);
             AddSettingsPage();
-            AddPage("labs", "실험실", "", BuildLabs);
+            AddPage("labs", "실험실", "\uE9CA", BuildLabs);
             ExtraSettings = BuildExtraSettings;
             Link.Changed += OnLinkChanged;
             FormClosed += (s, e) => { Link.Changed -= OnLinkChanged; if (Current == this) Current = null; };
@@ -50,7 +50,7 @@ namespace AlarmNow
         void EnsureTray()
         {
             if (_tray != null) return;
-            _tray = new NotifyIcon { Icon = Icon, Text = "AlarmNow", Visible = !_demo }; NoFlicker.KeepTrayIcon(_tray);
+            _tray = new NotifyIcon { Icon = Icon, Text = "WakeMesh", Visible = !_demo }; NoFlicker.KeepTrayIcon(_tray);
             var m = new ContextMenuStrip();
             m.Items.Add(I18n.T("열기"), null, (s, e) => ShowMain());
             var quick = new ToolStripMenuItem(I18n.T("빠른 알람"));
@@ -61,7 +61,7 @@ namespace AlarmNow
             {
                 var n = Alarms.Upcoming(DateTime.Now); if (n == null) return;
                 n.Value.alarm.SkipNext(true); if (!_demo) Alarms.Save(); Current?.RefreshIf("alarms");
-                _tray.ShowBalloonTip(3000, "AlarmNow", I18n.F("건너뜀: {0} {1}", n.Value.at.ToString("M/d HH:mm"), n.Value.alarm.Label), ToolTipIcon.Info);
+                _tray.ShowBalloonTip(3000, "WakeMesh", I18n.F("건너뜀: {0} {1}", n.Value.at.ToString("M/d HH:mm"), n.Value.alarm.Label), ToolTipIcon.Info);
             };
             m.Items.Add(skip);
             m.Opening += (s, e) =>
@@ -112,7 +112,7 @@ namespace AlarmNow
             Alarms.All.Add(a);
             if (!_demo) Alarms.Save();
             Current?.RefreshIf("alarms");
-            _tray?.ShowBalloonTip(3000, "AlarmNow", I18n.F("{0} 에 울립니다: {1}", a.At.Value.ToString("HH:mm:ss"), a.Label), ToolTipIcon.Info);
+            _tray?.ShowBalloonTip(3000, "WakeMesh", I18n.F("{0} 에 울립니다: {1}", a.At.Value.ToString("HH:mm:ss"), a.Label), ToolTipIcon.Info);
         }
 
         protected override void OnShown(EventArgs e)
@@ -127,7 +127,7 @@ namespace AlarmNow
             if (!_exit && !Rebuilding && !DevShot.On && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true; Hide();
-                if (!Kit.GetBool("tray.told", false)) { Kit.Set("tray.told", true); _tray.ShowBalloonTip(4000, "AlarmNow", I18n.T("알림 영역에서 알람을 계속 지킵니다. 끝내려면 아이콘을 오른쪽 클릭하세요."), ToolTipIcon.Info); }
+                if (!Kit.GetBool("tray.told", false)) { Kit.Set("tray.told", true); _tray.ShowBalloonTip(4000, "WakeMesh", I18n.T("알림 영역에서 알람을 계속 지킵니다. 끝내려면 아이콘을 오른쪽 클릭하세요."), ToolTipIcon.Info); }
                 return;
             }
             base.OnFormClosing(e);
@@ -235,7 +235,7 @@ namespace AlarmNow
         Device _pairing;
         void BuildDevices(FlowLayoutPanel f)
         {
-            Header(f, "기기", "폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.");
+            Header(f, "기기", "폰 · 태블릿에 WakeMesh 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.");
 
             // 기본 울릴 곳
             var tc = new TCard("기본 울릴 곳", "알람마다 따로 정하지 않았을 때");
@@ -265,13 +265,13 @@ namespace AlarmNow
                 var pic = new PictureBox { Image = Qr(code, T.Dpi(220)), SizeMode = PictureBoxSizeMode.AutoSize, BackColor = Color.White, Margin = new Padding(0, 0, T.Dpi(18), 0) };
                 var copy = new TButton("코드 복사", BtnKind.Normal, ""); copy.Click += (s, e) => { try { Clipboard.SetText(code); } catch { } };
                 var cancel = new TButton("취소", BtnKind.Normal, ""); cancel.Click += (s, e) => { Link.Remove(_pairing); _pairing = null; RefreshPage(); };
-                Full(pc, L.Row(pic, L.Stack(L.Text("1. 폰에 AlarmNow 앱을 설치합니다 (아래 '앱 받기')."), L.Text("2. 앱에서 [PC 연결] → QR 을 찍습니다."), L.Text("3. 연결되면 이 화면이 자동으로 바뀝니다."), L.Text("QR 에는 이 기기만의 비밀 키가 들어 있습니다. 다른 사람에게 보여 주지 마세요.", true), L.Row(copy, cancel))));
+                Full(pc, L.Row(pic, L.Stack(L.Text("1. 폰에 WakeMesh 앱을 설치합니다 (아래 '앱 받기')."), L.Text("2. 앱에서 [PC 연결] → QR 을 찍습니다."), L.Text("3. 연결되면 이 화면이 자동으로 바뀝니다."), L.Text("QR 에는 이 기기만의 비밀 키가 들어 있습니다. 다른 사람에게 보여 주지 마세요.", true), L.Row(copy, cancel))));
             }
             else
             {
                 var add = new TButton("새 기기 연결 (QR)", BtnKind.Primary, "");
                 add.Click += (s, e) => { if (_demo) return; _pairing = Link.NewPairing(); RefreshPage(); };
-                var app = new TButton("앱 받기 (Android)", BtnKind.Normal, ""); app.Click += (s, e) => Kit.Open("https://github.com/kgy9948/AlarmNow/releases/latest");
+                var app = new TButton("앱 받기 (Android)", BtnKind.Normal, ""); app.Click += (s, e) => Kit.Open("https://github.com/kgy9948/WakeMesh/releases/latest");
                 Full(pc, L.Row(add, app));
                 Full(pc, Sub("메시지는 기기마다 다른 키로 암호화되어 중계 서버(ntfy)를 거칩니다. 서버는 내용을 볼 수 없습니다."));
             }
@@ -443,7 +443,7 @@ namespace AlarmNow
                 Warn = "이 기능은 Windows 전원 계획 설정을 바꿉니다.\n\n"
                     + "바꾸는 값 (지금 쓰는 전원 계획):\n절전 › 절전 모드 해제 타이머 허용 (SUB_SLEEP / RTCWAKE, bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d)\n전원 연결(AC) = 1 (사용), 배터리(DC) = 1 (사용)\n\n"
                     + "생길 수 있는 문제: 이 앱뿐 아니라 다른 앱 · Windows 업데이트 등이 예약한 시각에도 PC 가 절전에서 깨어납니다. 가방 속 노트북이 깨어나 배터리가 닳거나 뜨거워질 수 있습니다.\n\n"
-                    + "되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: alarmnow labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.",
+                    + "되돌리는 법: 이 칸을 끄거나 실험실 › 모두 되돌리기 (명령 줄: wakemesh labs revert). 바꾸기 전 값을 저장해 두었다가 그 전원 계획에 정확히 그대로 되돌립니다. 앱을 제거할 때도 되돌립니다.",
                 Status = WakePlan.Status },
             new LabDef { Sys = true, Name = "🧪 울릴 때 음소거 해제 · 음량 50 % 보장", Desc = "PC 에서 울릴 때 Windows 가 음소거이거나 음량이 50 % 보다 작으면, 울리는 동안만 음소거를 풀고 50 % 로 올립니다. 알람이 끝나면 원래대로 되돌립니다.",
                 Get = () => VolumeGuard.On, Set = v => { Kit.Set(VolumeGuard.Key, v); if (!v) VolumeGuard.RestoreNow(false); return null; },
@@ -464,8 +464,8 @@ namespace AlarmNow
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         public static bool AutoRun
         {
-            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k?.GetValue("AlarmNow") != null; } catch { return false; } }
-            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) { if (value) k.SetValue("AlarmNow", "\"" + Kit.ExePath + "\" --tray"); else k.DeleteValue("AlarmNow", false); } } catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); } }
+            get { try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k?.GetValue("WakeMesh") != null || k?.GetValue("AlarmNow") != null; } catch { return false; } }
+            set { try { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) { k.DeleteValue("AlarmNow", false); if (value) k.SetValue("WakeMesh", "\"" + Kit.ExePath + "\" --tray"); else k.DeleteValue("WakeMesh", false); } } catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); } }
         }
     }
 }

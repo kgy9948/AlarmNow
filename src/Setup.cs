@@ -158,7 +158,7 @@ namespace AlarmNow
             var t = T.Cur;
             _demo = demo;
             Step = Math.Max(0, Math.Min(Count - 1, step));
-            Text = I18n.T("처음 설정") + " — AlarmNow";
+            Text = I18n.T("처음 설정") + " — WakeMesh";
             ShowMinMax = false; MinimizeBox = MaximizeBox = false;
             ShowInTaskbar = true;
             StartPosition = FormStartPosition.CenterParent;
@@ -265,7 +265,7 @@ namespace AlarmNow
         // ① 모양: 테마 · 언어
         void Look(FlowLayoutPanel f)
         {
-            Intro(f, "AlarmNow 에 오신 것을 환영합니다. 몇 가지만 고르면 바로 쓸 수 있습니다. 모든 단계는 건너뛸 수 있고, 나중에 설정에서 언제든 바꿀 수 있습니다.");
+            Intro(f, "WakeMesh 에 오신 것을 환영합니다. 몇 가지만 고르면 바로 쓸 수 있습니다. 모든 단계는 건너뛸 수 있고, 나중에 설정에서 언제든 바꿀 수 있습니다.");
             var c = new TCard("화면");
             var themes = new[] { "auto", "light", "dark" };
             var th = new TSegment("자동", "심플 라이트", "심플 다크") { SelectedIndex = Math.Max(0, Array.IndexOf(themes, Kit.Get("theme", "auto"))) };
@@ -288,7 +288,7 @@ namespace AlarmNow
         // ② 시작: 로그인 때 자동 실행 · 업데이트
         void Start(FlowLayoutPanel f)
         {
-            Intro(f, "알람은 AlarmNow 가 켜져 있어야 울립니다. 창을 닫아도 알림 영역(시계 옆)에서 계속 알람을 지킵니다.");
+            Intro(f, "알람은 WakeMesh 가 켜져 있어야 울립니다. 창을 닫아도 알림 영역(시계 옆)에서 계속 알람을 지킵니다.");
             var c = new TCard("시작");
             bool wasAuto = MainForm.AutoRun;
             var auto = new TCheck("Windows 에 로그인하면 알림 영역에서 시작 (알람을 놓치지 않게)") { Checked = wasAuto };
@@ -353,7 +353,7 @@ namespace AlarmNow
         // ④ 폰 · 기기 연결 (암호화 중계, 페어링)
         void Phone(FlowLayoutPanel f)
         {
-            Intro(f, "폰 · 태블릿에 AlarmNow 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.");
+            Intro(f, "폰 · 태블릿에 WakeMesh 앱을 설치하고 QR 을 찍으면 연결됩니다. 어느 한 곳에서 알람이 울리면 연결된 모든 곳(이 PC · 폰 · 폰과 이어진 워치)이 같이 울리고, 어디서 꺼도 전부 멈춥니다.");
             var c = new TCard("폰 · 워치와 함께 울리기");
             int n = Link.Devices.Count(d => !string.IsNullOrEmpty(d.Name));
             KitForm.Full(c, L.Text(n == 0 ? I18n.T("아직 연결한 기기가 없습니다.") : I18n.F("연결한 기기: {0}대", n)));
@@ -363,7 +363,7 @@ namespace AlarmNow
             var pair = new TCheck(n == 0 ? "지금 폰 연결하기 (마치면 연결 QR 을 보여 줍니다)" : "기기 하나 더 연결하기 (마치면 연결 QR 을 보여 줍니다)") { Checked = WantPair };
             KitForm.Full(c, pair);
             var app = new TButton("앱 받기 (Android)", BtnKind.Normal, "");
-            app.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/AlarmNow/releases/latest"); };
+            app.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/WakeMesh/releases/latest"); };
             KitForm.Full(c, app);
             KitForm.Full(c, KitForm.Sub("메시지는 기기마다 다른 키로 암호화되어 중계 서버(ntfy)를 거칩니다. 서버는 내용을 볼 수 없습니다. 포트를 열거나 공유기를 설정할 필요는 없습니다."));
             f.Controls.Add(c);

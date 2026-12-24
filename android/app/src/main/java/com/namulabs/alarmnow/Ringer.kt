@@ -70,7 +70,7 @@ object Ringer {
             val r = Ring(id, label.ifBlank { ctx.getString(R.string.alarm) }, time, snooze.coerceIn(1, 60), from)
             active = r
             Store.saveLast("${r.time} ${r.label}")
-            wake = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AlarmNow:ring").apply { acquire(maxSeconds.coerceIn(30, 3600) * 1000L) }
+            wake = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WakeMesh:ring").apply { acquire(maxSeconds.coerceIn(30, 3600) * 1000L) }
             // 소리
             runCatching {
                 val def = RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)

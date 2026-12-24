@@ -57,9 +57,9 @@
     <string name="lab_vol_warn">This changes a system setting on this phone.\n\nWhat changes: the system alarm volume (AudioManager STREAM_ALARM), only while an alarm from this app rings. If it is below 60 % of the maximum it is raised to 60 %.\n\nPossible problems: alarms are louder than you set them, also in quiet places. Other apps\' alarms that ring at the same moment are louder too.\n\nHow to undo: when the alarm ends the original volume comes back by itself (if you changed it yourself while it rang, your value is kept). If the app is closed unexpectedly it restores it the next time it starts. You can also turn this off or press Labs › Revert all.</string>
     <string name="lab_dnd">🧪 Ring through Do Not Disturb</string>
     <string name="lab_dnd_desc">If Do Not Disturb is blocking alarms, switches it to \'Alarms only\' while an alarm rings, then back. Needs Do Not Disturb access.</string>
-    <string name="lab_dnd_warn">This changes a system setting on this phone.\n\nWhat changes: the Do Not Disturb mode (NotificationManager interruption filter). Only while an alarm from this app rings, and only if Do Not Disturb is blocking alarms (\'Total silence\', or priority mode without alarms), it is set to \'Alarms only\'. This needs you to allow Do Not Disturb access for AlarmNow.\n\nPossible problems: while it rings, other apps\' alarms can make sound too, and the Do Not Disturb icon or state may change for a moment. Some phones show a notice that an app changed Do Not Disturb.\n\nHow to undo: when the alarm ends the original mode comes back by itself (if you changed it yourself while it rang, your setting is kept). If the app is closed unexpectedly it restores it the next time it starts. You can also turn this off or press Labs › Revert all, and remove the access in Settings › Do Not Disturb access.</string>
+    <string name="lab_dnd_warn">This changes a system setting on this phone.\n\nWhat changes: the Do Not Disturb mode (NotificationManager interruption filter). Only while an alarm from this app rings, and only if Do Not Disturb is blocking alarms (\'Total silence\', or priority mode without alarms), it is set to \'Alarms only\'. This needs you to allow Do Not Disturb access for WakeMesh.\n\nPossible problems: while it rings, other apps\' alarms can make sound too, and the Do Not Disturb icon or state may change for a moment. Some phones show a notice that an app changed Do Not Disturb.\n\nHow to undo: when the alarm ends the original mode comes back by itself (if you changed it yourself while it rang, your setting is kept). If the app is closed unexpectedly it restores it the next time it starts. You can also turn this off or press Labs › Revert all, and remove the access in Settings › Do Not Disturb access.</string>
     <string name="lab_dnd_unsupported">Not available on Android 15 and later: apps can no longer turn off Do Not Disturb that you set. Allow alarms in your Do Not Disturb settings instead.</string>
-    <string name="lab_dnd_need">Allow Do Not Disturb access for AlarmNow, otherwise this does nothing.</string>
+    <string name="lab_dnd_need">Allow Do Not Disturb access for WakeMesh, otherwise this does nothing.</string>
     <string name="lab_dnd_allow">Allow Do Not Disturb access</string>
     <string name="lab_sys_title">This changes system settings</string>
     <string name="lab_understood">I understand, turn it on</string>
@@ -81,7 +81,7 @@
     <string name="setup_alarm">Alarms</string>
     <string name="setup_pc">PC connection</string>
     <string name="setup_done">Done</string>
-    <string name="setup_welcome">Welcome to AlarmNow. Pick a few things and you\'re ready. Every step can be skipped, and you can change everything later in Settings.</string>
+    <string name="setup_welcome">Welcome to WakeMesh. Pick a few things and you\'re ready. Every step can be skipped, and you can change everything later in Settings.</string>
     <string name="setup_screen">Screen</string>
     <string name="setup_theme">Theme</string>
     <string name="theme_system">Follow system</string>
@@ -91,7 +91,7 @@
     <string name="setup_lang_desc">Follows the phone\'s language (Korean or English). You can pick a different language just for this app.</string>
     <string name="setup_lang_open">Choose app language</string>
     <string name="setup_lang_old">Follows the phone\'s language (Korean or English).</string>
-    <string name="setup_perms_intro">So alarms are never missed, AlarmNow needs these. Each one says why. Tap \'Allow\' to open the right system screen, then come back.</string>
+    <string name="setup_perms_intro">So alarms are never missed, WakeMesh needs these. Each one says why. Tap \'Allow\' to open the right system screen, then come back.</string>
     <string name="perm_ok">Allowed</string>
     <string name="perm_needed">Needed</string>
     <string name="perm_allow">Allow</string>
@@ -102,13 +102,13 @@
     <string name="perm_full">Full screen over the lock screen</string>
     <string name="perm_full_desc">Shows the alarm screen on top of the lock screen and turns the screen on, like the clock app does. Without it you only get a notification.</string>
     <string name="perm_battery">Not optimised for battery</string>
-    <string name="perm_battery_desc">Keeps the single connection to the relay open so PC alarms reach this phone right away. If the phone puts AlarmNow to sleep, PC alarms can arrive late or not at all. Uses very little battery.</string>
-    <string name="setup_boot_note">After the phone restarts, AlarmNow reconnects and re-schedules its alarms by itself — nothing to set up. Watch: allow AlarmNow notifications in the watch app (Galaxy Wearable / Wear OS) so the watch vibrates and can dismiss.</string>
+    <string name="perm_battery_desc">Keeps the single connection to the relay open so PC alarms reach this phone right away. If the phone puts WakeMesh to sleep, PC alarms can arrive late or not at all. Uses very little battery.</string>
+    <string name="setup_boot_note">After the phone restarts, WakeMesh reconnects and re-schedules its alarms by itself — nothing to set up. Watch: allow WakeMesh notifications in the watch app (Galaxy Wearable / Wear OS) so the watch vibrates and can dismiss.</string>
     <string name="setup_alarm_intro">Options for alarms on this phone. Per-alarm settings (time, repeat, name) are in \'Alarms on this phone\'.</string>
     <string name="setup_alarm_volume">Alarms use the phone\'s alarm volume (they ring even in silent mode).</string>
-    <string name="setup_pc_intro">Connect to AlarmNow on your PC: when an alarm rings on the PC, this phone (and its watch) rings too, and dismissing anywhere stops them all. You can also skip this and use only alarms on this phone.</string>
+    <string name="setup_pc_intro">Connect to WakeMesh on your PC: when an alarm rings on the PC, this phone (and its watch) rings too, and dismissing anywhere stops them all. You can also skip this and use only alarms on this phone.</string>
     <string name="setup_pc_connect">Connect a PC</string>
-    <string name="setup_pc_how">On the PC: AlarmNow › Devices › \'Connect a new device (QR)\', then scan that QR.</string>
+    <string name="setup_pc_how">On the PC: WakeMesh › Devices › \'Connect a new device (QR)\', then scan that QR.</string>
     <string name="setup_scan">Scan QR</string>
     <string name="setup_paste">Paste code</string>
     <string name="setup_pc_later">You can also connect later from the main screen.</string>

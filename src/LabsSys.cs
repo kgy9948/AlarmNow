@@ -4,7 +4,7 @@
 //   lab.unmute     PC 에서 울리는 동안 Windows 음소거 해제 · 마스터 음량 최소 50 %
 //                  백업 lab.unmute.bak = "장치 id|음소거(0/1)|음량(0~1)". 알람이 끝나면 되돌림 (울리는 동안 직접 바꿨으면 그 값을 둠), 앱이 비정상 종료돼도 다음 시작 때 되돌림
 //   lab.keepawake  알람 5분 전부터 울릴 때까지 PC 가 저절로 절전에 들어가지 않게 (SetThreadExecutionState, 시스템 값은 바꾸지 않음)
-//   되돌리기 경로: 칸 끄기 · 실험실 › 모두 되돌리기 · CLI `alarmnow labs revert` · 제거 때 `--labs-revert` (setup.ini cleanup.exec)
+//   되돌리기 경로: 칸 끄기 · 실험실 › 모두 되돌리기 · CLI `wakemesh labs revert` · 제거 때 `--labs-revert` (setup.ini cleanup.exec)
 using System;
 using System.Globalization;
 using System.Runtime.InteropServices;

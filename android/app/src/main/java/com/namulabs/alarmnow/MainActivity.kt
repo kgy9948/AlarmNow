@@ -95,11 +95,11 @@ private fun Screen(act: MainActivity) {
     val p = LocalPal.current
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("AlarmNow", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = p.text)
+        Text("WakeMesh", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = p.text)
         Text("PC 든 이 폰이든 한 곳에서 알람이 울리면, 연결된 모든 기기(PC · 폰 · 이어진 워치)가 같이 울립니다. 어디서 꺼도 전부 멈춥니다.", fontSize = 14.sp, color = p.sub)
 
         if (!Store.paired) {
-            NowCard("PC 연결", "PC 의 AlarmNow › 기기 › '새 기기 연결 (QR)' 을 누르고 그 QR 을 찍으세요.") {
+            NowCard("PC 연결", "PC 의 WakeMesh › 기기 › '새 기기 연결 (QR)' 을 누르고 그 QR 을 찍으세요.") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NowButton("QR 찍기", primary = true) { act.scanQr() }
                     NowButton("코드 붙여넣기") { act.pasteCode() }
@@ -156,7 +156,7 @@ private fun Screen(act: MainActivity) {
         LabsCard()
         NowCard("문의 · 후원") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NowButton("이메일") { open(ctx, "mailto:kgy9948@naver.com?subject=" + Uri.encode("[AlarmNow Android] 문의")) }
+                NowButton("이메일") { open(ctx, "mailto:kgy9948@naver.com?subject=" + Uri.encode("[WakeMesh Android] 문의")) }
                 NowButton("X") { open(ctx, "https://x.com/daenamu_Labs") }
                 NowButton("후원") { open(ctx, "https://kgy9948.github.io/#support") }
             }
@@ -218,6 +218,6 @@ private fun Permissions() {
         if (!battery) NowButton("배터리 최적화에서 빼기 (연결 유지)") {
             runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
-        Text("워치: 폰과 이어진 워치 앱(Galaxy Wearable · Wear OS)에서 AlarmNow 알림을 켜 두면 워치도 진동하고 버튼으로 끌 수 있습니다.", fontSize = 12.sp, color = p.sub)
+        Text("워치: 폰과 이어진 워치 앱(Galaxy Wearable · Wear OS)에서 WakeMesh 알림을 켜 두면 워치도 진동하고 버튼으로 끌 수 있습니다.", fontSize = 12.sp, color = p.sub)
     }
 }

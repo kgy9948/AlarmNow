@@ -32,7 +32,7 @@ class ListenService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val n = NotificationCompat.Builder(this, Ringer.CH_SERVICE)
-            .setSmallIcon(R.drawable.ic_stat).setContentTitle("AlarmNow 대기 중")
+            .setSmallIcon(R.drawable.ic_stat).setContentTitle("WakeMesh 대기 중")
             .setContentText(if (Store.pcName.isNotEmpty()) "${Store.pcName} 와 알람을 함께 울립니다" else "PC 와 연결해 주세요")
             .setOngoing(true).setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(Ringer.openApp(this)).build()
@@ -58,7 +58,7 @@ class ListenService : Service() {
         while (currentCoroutineContext().isActive && Store.paired) {
             try {
                 val since = Store.lastId ?: Store.pairedAt.toString()
-                val req = Request.Builder().url("${Store.server}/${Store.down}/json?since=$since").header("User-Agent", "AlarmNow-Android").build()
+                val req = Request.Builder().url("${Store.server}/${Store.down}/json?since=$since").header("User-Agent", "WakeMesh-Android").build()
                 Store.status = "연결 중…"
                 val c = http.newCall(req); call = c
                 c.execute().use { res ->

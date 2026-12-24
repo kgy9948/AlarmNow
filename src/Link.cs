@@ -55,7 +55,7 @@ namespace AlarmNow
         {
             // .NET Framework 는 서버마다 연결 2개가 기본이라, 기기 2대가 듣기 연결을 붙잡으면 보내기가 막힘 (끝내 시간 초과)
             System.Net.ServicePointManager.DefaultConnectionLimit = Math.Max(System.Net.ServicePointManager.DefaultConnectionLimit, 64);
-            Http.DefaultRequestHeaders.UserAgent.ParseAdd("AlarmNow/" + Kit.Version);
+            Http.DefaultRequestHeaders.UserAgent.ParseAdd("WakeMesh/" + Kit.Version);
         }
 
         public static void Load()

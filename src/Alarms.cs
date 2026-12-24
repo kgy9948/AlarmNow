@@ -85,6 +85,7 @@ namespace AlarmNow
         /// <summary>반복 알람의 다음 회차를 건너뛰거나(true) 되돌림(false). 한 번 알람은 끄기/켜기</summary>
         public void SkipNext(bool skip)
         {
+            if (skip) Kit.Set("skip.last", Id);   // '마지막에 건너뛴 알람 되돌리기' 에 씀
             if (Days == 0 || At != null) { Enabled = !skip; if (!skip) FiredOn = ""; return; }
             if (!skip) { Skip = ""; return; }
             Skip = "";

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 (2026-12-25) — 새 이름 WakeMesh · New name: WakeMesh
+- **AlarmNow 의 이름이 WakeMesh 로 바뀌었습니다.** 설정과 기록은 그대로 이어집니다. 옛 명령 `alarmnow` 도 계속 쓸 수 있습니다
+- 아이콘 · 시작 애니메이션 · 강조 색을 새로 만들었습니다
+- **명령줄로 알람 다루기**: `wakemesh status · next · list · in 10 라면 · add 07:30 · remove · stop · skip · unskip · devices`. `--json` 을 붙이면 다른 프로그램이 읽기 좋은 형식으로 나옵니다
+- **업데이트한 뒤 다시 켜기** (설정 › 업데이트, PC): 업데이트가 끝나면 쓰던 상태로 다시 켤지 고릅니다
+- 연결해 둔 폰과 알람은 그대로입니다. PC 와 폰 중 한쪽만 업데이트해도 함께 울립니다
+- 왼쪽 메뉴의 아이콘이 비어 보이던 문제를 고쳤습니다
+
+---
+- **AlarmNow is now WakeMesh.** Your settings and history carry over, and the old `alarmnow` command keeps working
+- New icon, start animation and accent colour
+- **Alarms from the command line**: `wakemesh status · next · list · in 10 Tea · add 07:30 · remove · stop · skip · unskip · devices`. Add `--json` for output other programs can read
+- **Reopen after an update** (Settings › Updates, PC): choose whether the app comes back the way it was
+- Linked phones and alarms stay as they are, and both ring together even if only one side is updated
+- Fixed the empty icons in the menu on the left
+
 ## 1.6.0 (2026-12-22) — 부팅 애니메이션 · Startup animation
 - **앱을 켤 때 짧은 부팅 애니메이션**: 시곗바늘이 돌아 제자리에 서고 따르릉 울립니다. 이어서 로고 자리에서 원이 열리며 바로 앱 화면이 나옵니다 (약 1.5초)
 - **끄기**: 설정 › 화면 의 부팅 애니메이션 항목. 클릭하거나 키를 누르면 그때만 건너뜁니다. Windows 의 애니메이션 효과를 꺼 두었으면 나오지 않습니다
