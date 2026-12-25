@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.1 (2026-12-25) — 창 크기와 업데이트 고침 · Window size and update fixes
+- 창이 최대화 · 최소화에서 돌아올 때마다 길어져 알람 목록 아래쪽이 화면 밖으로 나가던 문제를 고쳤습니다 (PC)
+- 앱 안에서 업데이트하면 지금 쓰는 WakeMesh 가 그 자리에서 바뀝니다. 모든 사용자용으로 폴더를 직접 골라 설치했을 때 사용자 폴더에 하나 더 깔리고 쓰던 것은 옛 버전으로 남던 문제를 고쳤습니다 (PC)
+
+---
+- The window no longer gets taller each time it returns from maximised or minimised, which pushed the end of the alarm list off the screen (PC)
+- Updating from inside the app now replaces the WakeMesh you use. If it was installed for all users in a folder of your choice, a second copy went into your user folder and the one in use stayed old (PC)
+
 ## 1.7.0 (2026-12-25) — 새 이름 WakeMesh · New name: WakeMesh
 - **AlarmNow 의 이름이 WakeMesh 로 바뀌었습니다.** 설정과 기록은 그대로 이어집니다. 옛 명령 `alarmnow` 도 계속 쓸 수 있습니다
 - 아이콘 · 시작 애니메이션 · 강조 색을 새로 만들었습니다
