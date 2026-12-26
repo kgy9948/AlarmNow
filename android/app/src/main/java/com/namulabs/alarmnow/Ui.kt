@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,6 +26,8 @@ val SimpleLight = Pal(false, c(0xF5F6FA), c(0xFFFFFF), c(0xF0F1F6), c(0xE3E5EC),
     c(0x8A35BF), c(0xF1E4F9), c(0x6F2A9A), c(0xDC3545))
 val SimpleDark = Pal(true, c(0x111215), c(0x1B1C21), c(0x24262D), c(0x2E3038), c(0xECECF1), c(0x9A9CAA),
     c(0xB87FDB), c(0x2B2035), c(0xFFFFFF), c(0xFF5D6C))
+/** 켤 때 나오는 'Android 개발자 확인' 안내의 색 (설정 '안내 다시 보기'도 같이 씀) */
+internal fun warnLook(c: android.content.Context) = (if (when (Store.theme) { "dark" -> true; "light" -> false; else -> NowBoot.systemDark(c) }) SimpleDark else SimpleLight).let { FreeDroidWarn.Look(it.surface.toArgb(), it.text.toArgb(), it.sub.toArgb(), it.border.toArgb(), it.accent.toArgb(), 16f) }
 val LocalPal = staticCompositionLocalOf { SimpleDark }
 val CardShape = RoundedCornerShape(16.dp)
 val CtlShape = RoundedCornerShape(11.dp)

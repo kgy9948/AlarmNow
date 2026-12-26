@@ -58,9 +58,10 @@ class MainActivity : ComponentActivity() {
             NowTheme(dark) { if (Store.showSetup) SetupWizard(this) { Store.showSetup = false } else Screen(this) }
         }
         NowBoot.play(this, savedInstanceState, when (Store.theme) { "dark" -> true; "light" -> false; else -> NowBoot.systemDark(this) })
+        FreeDroidWarn.attach(this, savedInstanceState, { warnLook(this) }, ready = { !Store.showSetup && Ringer.active == null && !NowBoot.showing })
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleLink(intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); FreeDroidWarn.newIntent(this, intent); handleLink(intent) }
 
     private fun handleLink(i: Intent?) {
         val d = i?.data ?: return
@@ -160,6 +161,8 @@ private fun Screen(act: MainActivity) {
                 NowButton("X") { open(ctx, "https://x.com/daenamu_Labs") }
                 NowButton("후원") { open(ctx, "https://kgy9948.github.io/#support") }
             }
+            NowButton("'Android 개발자 확인' 안내 다시 보기") { FreeDroidWarn.again(ctx) { warnLook(ctx) } }
+            Text(FreeDroidWarn.creditText(), fontSize = 12.sp, color = p.sub)
             Text("NAMU.LABS · MIT 라이선스 · 메시지는 기기마다 다른 키로 암호화되어 중계 서버(ntfy)를 거칩니다.", fontSize = 12.sp, color = p.sub)
         }
     }
